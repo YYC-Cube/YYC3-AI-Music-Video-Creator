@@ -1,0 +1,10 @@
+{
+  "description": "Create unlimited AI-generated music videos with customizable audio and visuals, featuring beat-synced effects and real-time previews for creators.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
