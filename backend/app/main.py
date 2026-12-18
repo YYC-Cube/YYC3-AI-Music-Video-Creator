@@ -1,3 +1,20 @@
+# -*- coding: utf-8 -*-
+"""
+@file backend/app/main.py
+@description YYC³ 音乐影像本地生成 API 入口：上传音频/角色参考、提交生成任务、查询进度。
+@author YYC³ Team <admin@0379.email>
+@version 1.0.0
+@created 2026-12-18
+@updated 2026-12-18
+@status active
+@tags [yyc3-music-video, backend]
+
+copyright YanYuCloudCube Team
+license MIT
+
+@brief YYC³ 音乐影像本地生成 API 入口：上传音频/角色参考、提交生成任务、查询进度。
+"""
+
 import os
 from pathlib import Path
 
@@ -20,7 +37,11 @@ from app.services.media import (
 from app.workers.pipeline import generate_music_video
 
 
-app = FastAPI(title="FLO Studio Local API", version="0.1.0")
+app = FastAPI(
+    title="YYC³ Music Video Creator Local API",
+    description="言语云³ 音乐影像本地生成 API — 音频分析、角色参考与节拍同步视频渲染。",
+    version="1.0.0",
+)
 DATA_ROOT = Path(os.getenv("DATA_ROOT", "./data")).resolve()
 
 
@@ -109,3 +130,9 @@ def generation_status(job_id: str) -> dict:
     if task.successful():
         response["result"] = task.result
     return response
+
+
+# --- End of backend/app/main.py | YYC³（YanYuCloudCube™ · 注册商标）---
+# 言语云³ | 言启象限 | 语枢未来
+# Words Initiate Quadrants, Language Serves as Core for Future
+# (c) 2026 YanYuCloudCube™（YYC³）· admin@0379.email

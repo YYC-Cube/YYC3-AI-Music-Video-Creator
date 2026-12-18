@@ -9,6 +9,9 @@ vite.config.*.timestamp-*
 *-debug.log*
 logs/
 *.log
+# 项目文档日志目录需纳入版本管理，作为执行留痕
+!docs/logs/
+!.codebuddy/
 .claude-replay.*
 .tmp-*
 /.figma/design-context/
@@ -19,3 +22,13 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Python 后端运行期产物
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/data/
+
+# macOS
+.DS_Store

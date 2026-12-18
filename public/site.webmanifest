@@ -1,0 +1,39 @@
+{
+  "name": "言语云³ 音乐影像 | YYC³ AI Music Video Creator",
+  "short_name": "YYC³ 音乐影像",
+  "description": "本地算力驱动的 AI 音乐视频创作台：一键生成节拍同步的 AI 音乐视频。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#09080d",
+  "background_color": "#09080d",
+  "icons": [
+    {
+      "src": "/yyc3-icons/web/favicon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/yyc3-icons/web/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/yyc3-icons/web/favicon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/yyc3-icons/web/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

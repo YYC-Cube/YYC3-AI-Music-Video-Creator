@@ -1,3 +1,20 @@
+# -*- coding: utf-8 -*-
+"""
+@file backend/app/services/comfyui.py
+@description ComfyUI 无依赖客户端：工作流提交、参考图上传与产物轮询。
+@author YYC³ Team <admin@0379.email>
+@version 1.0.0
+@created 2026-12-18
+@updated 2026-12-18
+@status active
+@tags [yyc3-music-video, backend]
+
+copyright YanYuCloudCube Team
+license MIT
+
+@brief ComfyUI 无依赖客户端：工作流提交、参考图上传与产物轮询。
+"""
+
 import json
 import os
 import time
@@ -24,7 +41,7 @@ class ComfyUIClient:
             return json.load(response)["prompt_id"]
 
     def upload_image(self, image_path: Path) -> str:
-        boundary = f"----flo-studio-{uuid.uuid4().hex}"
+        boundary = f"----yyc3-music-video-{uuid.uuid4().hex}"
         filename = image_path.name
         body = (
             f"--{boundary}\r\n"
@@ -80,3 +97,9 @@ class ComfyUIClient:
                 "image": self.upload_image(reference_path),
             }
         return self.generate(workflow_path, substitutions)
+
+
+# --- End of backend/app/services/comfyui.py | YYC³（YanYuCloudCube™ · 注册商标）---
+# 言语云³ | 言启象限 | 语枢未来
+# Words Initiate Quadrants, Language Serves as Core for Future
+# (c) 2026 YanYuCloudCube™（YYC³）· admin@0379.email

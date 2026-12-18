@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""
+@file .github/workflows/ci.yml
+@description YYC³ 音乐影像持续集成流水线：前端类型检查/构建/格式校验与后端依赖审计/语法校验
+@author YYC³ Team <admin@0379.email>
+@version 1.0.0
+@created 2026-12-18
+@updated 2026-12-18
+@status active
+@tags [yyc3-music-video, ci, github-actions]
+
+copyright YanYuCloudCube Team
+license MIT
+
+@brief YYC³ 音乐影像持续集成流水线
+"""
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: 前端校验与构建 / Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码 / Checkout
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm / Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.3
+
+      - name: 安装 Node.js / Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖 / Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 类型检查 / Typecheck
+        run: pnpm typecheck
+
+      - name: 格式校验 / Format check
+        run: pnpm format:check
+
+      - name: 生产构建 / Production build
+        run: pnpm build
+
+      - name: 上传构建产物 / Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yyc3-music-video-dist
+          path: dist/
+          retention-days: 7
+
+  backend:
+    name: 后端校验与审计 / Backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码 / Checkout
+        uses: actions/checkout@v4
+
+      - name: 安装 Python / Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 依赖审计（漏洞门禁）/ Dependency audit
+        run: |
+          pip install --upgrade pip
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt --strict
+
+      - name: 语法编译校验 / Syntax compile
+        run: python -m compileall -q backend/app
+
+  i18n:
+    name: 国际化资源校验 / i18n
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码 / Checkout
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm / Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.3
+
+      - name: 安装 Node.js / Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖 / Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 双语键一致性校验 / Bilingual key parity
+        run: node --experimental-strip-types scripts/check-i18n-parity.mjs
+
+  docs:
+    name: 文档规范校验 / Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码 / Checkout
+        uses: actions/checkout@v4
+
+      - name: 文档元数据校验 / Front-matter validation
+        run: node scripts/check-docs-frontmatter.mjs
+
+      - name: 文档链接校验 / Link validation
+        run: node scripts/check-doc-links.mjs

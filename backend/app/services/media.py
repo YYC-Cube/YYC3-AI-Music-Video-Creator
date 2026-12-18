@@ -1,3 +1,20 @@
+# -*- coding: utf-8 -*-
+"""
+@file backend/app/services/media.py
+@description 媒体服务：上传落盘、音频节拍分析与人声分离边界。
+@author YYC³ Team <admin@0379.email>
+@version 1.0.0
+@created 2026-12-18
+@updated 2026-12-18
+@status active
+@tags [yyc3-music-video, backend]
+
+copyright YanYuCloudCube Team
+license MIT
+
+@brief 媒体服务：上传落盘、音频节拍分析与人声分离边界。
+"""
+
 import json
 import shutil
 import subprocess
@@ -64,3 +81,9 @@ def new_asset_id() -> str:
 
 def write_metadata(directory: Path, metadata: dict) -> None:
     (directory / "metadata.json").write_text(json.dumps(metadata, indent=2))
+
+
+# --- End of backend/app/services/media.py | YYC³（YanYuCloudCube™ · 注册商标）---
+# 言语云³ | 言启象限 | 语枢未来
+# Words Initiate Quadrants, Language Serves as Core for Future
+# (c) 2026 YanYuCloudCube™（YYC³）· admin@0379.email

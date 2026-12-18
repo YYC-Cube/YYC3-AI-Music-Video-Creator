@@ -1,28 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react"
 
-type IconName =
-  | "sparkles"
-  | "grid"
-  | "folder"
-  | "layers"
-  | "settings"
-  | "help"
-  | "bell"
-  | "chevron"
-  | "play"
-  | "pause"
-  | "wand"
-  | "clock"
-  | "download"
-  | "refresh"
-  | "plus"
-  | "music"
-  | "film"
-  | "sliders"
-  | "check"
-  | "upload"
-  | "image"
-  | "x";
+import { LOCALE_LABELS, useI18n } from "@/i18n"
+
+type IconName = "sparkles" | "grid" | "folder" | "layers" | "settings" | "help" | "bell" | "chevron" | "play" | "pause" | "wand" | "clock" | "download" | "refresh" | "plus" | "music" | "film" | "sliders" | "check" | "upload" | "image" | "globe" | "x"
 
 const iconPaths: Record<IconName, React.ReactNode> = {
   sparkles: (
@@ -39,7 +19,9 @@ const iconPaths: Record<IconName, React.ReactNode> = {
       <rect x="14" y="14" width="7" height="7" rx="2" />
     </>
   ),
-  folder: <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2h7.5A2.5 2.5 0 0 1 21 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-10Z" />,
+  folder: (
+    <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2h7.5A2.5 2.5 0 0 1 21 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-10Z" />
+  ),
   layers: (
     <>
       <path d="m12 3 9 5-9 5-9-5 9-5Z" />
@@ -130,9 +112,22 @@ const iconPaths: Record<IconName, React.ReactNode> = {
     </>
   ),
   x: <path d="m6 6 12 12M18 6 6 18" />,
-};
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z" />
+    </>
+  ),
+}
 
-function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+/** Icon 组件属性。 */
+interface IconProps {
+  name: IconName
+  size?: number
+}
+
+function Icon({ name, size = 18 }: IconProps) {
   return (
     <svg
       width={size}
@@ -147,111 +142,167 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
     >
       {iconPaths[name]}
     </svg>
-  );
+  )
 }
 
-const genres = ["Electronic", "Ambient", "Hip Hop", "Synthwave", "Indie", "Cinematic"];
-const moods = ["Euphoric", "Dreamy", "Dark", "Energetic", "Melancholic"];
-const visualStyles = ["Cinematic", "Cyberpunk", "Anime", "Photoreal", "Dark Fantasy", "Surreal", "3D Render"];
+const genres = [
+  "Electronic",
+  "Ambient",
+  "Hip Hop",
+  "Synthwave",
+  "Indie",
+  "Cinematic",
+]
+const moods = ["Euphoric", "Dreamy", "Dark", "Energetic", "Melancholic"]
+const visualStyles = [
+  "Cinematic",
+  "Cyberpunk",
+  "Anime",
+  "Photoreal",
+  "Dark Fantasy",
+  "Surreal",
+  "3D Render",
+]
 
 const projects = [
-  { id: 1, title: "Neon Afterglow", meta: "Synthwave · 2:14", art: "neon", status: "Ready" },
-  { id: 2, title: "Midnight Transit", meta: "Ambient · 1:48", art: "midnight", status: "Ready" },
-  { id: 3, title: "Glass Horizon", meta: "Electronic · 2:31", art: "glass", status: "Ready" },
-];
+  {
+    id: 1,
+    title: "Neon Afterglow",
+    meta: "Synthwave · 2:14",
+    art: "neon",
+    status: "Ready",
+  },
+  {
+    id: 2,
+    title: "Midnight Transit",
+    meta: "Ambient · 1:48",
+    art: "midnight",
+    status: "Ready",
+  },
+  {
+    id: 3,
+    title: "Glass Horizon",
+    meta: "Electronic · 2:31",
+    art: "glass",
+    status: "Ready",
+  },
+]
+
+/** 品牌标识图标（言语云³ YanYu Cloud）。 */
+const BRAND_LOGO = "/yyc3-icons/web/favicon-128.png"
 
 function MiniWaveform({ active = false }: { active?: boolean }) {
-  const bars = [14, 8, 19, 11, 24, 16, 8, 20, 13, 25, 10, 18, 7, 16, 23, 12, 19, 9, 15, 22, 11, 18, 8, 14];
+  const bars = [
+    14, 8, 19, 11, 24, 16, 8, 20, 13, 25, 10, 18, 7, 16, 23, 12, 19, 9, 15, 22,
+    11, 18, 8, 14,
+  ]
   return (
     <div className={`mini-wave ${active ? "active" : ""}`} aria-hidden="true">
       {bars.map((height, index) => (
         <span key={index} style={{ height }} />
       ))}
     </div>
-  );
+  )
 }
 
 export default function App() {
-  const [mode, setMode] = useState<"audio" | "visuals">("audio");
-  const [audioSource, setAudioSource] = useState<"generate" | "upload">("generate");
-  const [engine, setEngine] = useState<"local" | "api">("local");
+  const { t, locale, setLocale, supportedLocales } = useI18n()
+  const [mode, setMode] = useState<"audio" | "visuals">("audio")
+  const [audioSource, setAudioSource] = useState<"generate" | "upload">(
+    "generate",
+  )
+  const [engine, setEngine] = useState<"local" | "api">("local")
   const [prompt, setPrompt] = useState(
     "A midnight drive through a rain-soaked neon city, pulsing analog bass, airy vocals and a euphoric cinematic build.",
-  );
-  const [genre, setGenre] = useState("Synthwave");
-  const [mood, setMood] = useState("Dreamy");
-  const [visualStyle, setVisualStyle] = useState("Cinematic");
-  const [duration, setDuration] = useState(90);
-  const [motion, setMotion] = useState(64);
-  const [generating, setGenerating] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [selectedProject, setSelectedProject] = useState(1);
-  const [audioFile, setAudioFile] = useState<File | null>(null);
-  const [referenceFile, setReferenceFile] = useState<File | null>(null);
-  const [referencePreview, setReferencePreview] = useState("");
-  const [exportOpen, setExportOpen] = useState(false);
-  const [resolution, setResolution] = useState("1080p");
-  const [aspectRatio, setAspectRatio] = useState("16:9");
+  )
+  const [genre, setGenre] = useState("Synthwave")
+  const [mood, setMood] = useState("Dreamy")
+  const [visualStyle, setVisualStyle] = useState("Cinematic")
+  const [duration, setDuration] = useState(90)
+  const [motion, setMotion] = useState(64)
+  const [generating, setGenerating] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [selectedProject, setSelectedProject] = useState(1)
+  const [audioFile, setAudioFile] = useState<File | null>(null)
+  const [referenceFile, setReferenceFile] = useState<File | null>(null)
+  const [referencePreview, setReferencePreview] = useState("")
+  const [exportOpen, setExportOpen] = useState(false)
+  const [resolution, setResolution] = useState("1080p")
+  const [aspectRatio, setAspectRatio] = useState("16:9")
 
   useEffect(() => {
-    if (!generating) return;
+    if (!generating) return
     const interval = window.setInterval(() => {
       setProgress((value) => {
         if (value >= 100) {
-          window.clearInterval(interval);
-          setGenerating(false);
-          return 100;
+          window.clearInterval(interval)
+          setGenerating(false)
+          return 100
         }
-        return Math.min(value + Math.ceil(Math.random() * 5), 100);
-      });
-    }, 500);
-    return () => window.clearInterval(interval);
-  }, [generating]);
+        return Math.min(value + Math.ceil(Math.random() * 5), 100)
+      })
+    }, 500)
+    return () => window.clearInterval(interval)
+  }, [generating])
 
   const progressLabel = useMemo(() => {
-    if (progress < 30) return "Composing audio";
-    if (progress < 55) return "Analyzing beats";
-    if (progress < 88) return "Rendering visuals";
-    return "Stitching final video";
-  }, [progress]);
+    if (progress < 30) return t("preview.stageCompose")
+    if (progress < 55) return t("preview.stageAnalyze")
+    if (progress < 88) return t("preview.stageRender")
+    return t("preview.stageStitch")
+  }, [progress, t])
 
   function startGeneration() {
-    setProgress(4);
-    setGenerating(true);
+    setProgress(4)
+    setGenerating(true)
   }
 
   function selectAudio(file?: File) {
-    if (file) setAudioFile(file);
+    if (file) setAudioFile(file)
   }
 
   function selectReference(file?: File) {
-    if (!file) return;
-    if (referencePreview) URL.revokeObjectURL(referencePreview);
-    setReferenceFile(file);
-    setReferencePreview(URL.createObjectURL(file));
+    if (!file) return
+    if (referencePreview) URL.revokeObjectURL(referencePreview)
+    setReferenceFile(file)
+    setReferencePreview(URL.createObjectURL(file))
   }
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark"><Icon name="sparkles" size={20} /></span>
-          <span className="brand-name">FLO / STUDIO</span>
+          <span className="brand-mark">
+            <img src={BRAND_LOGO} alt="YYC³ 言语云³" width={22} height={22} />
+          </span>
+          <span className="brand-name">{t("app.shortName")} / STUDIO</span>
         </div>
 
         <nav className="primary-nav" aria-label="Primary navigation">
-          <button className="nav-item active"><Icon name="grid" /><span>Create</span></button>
-          <button className="nav-item"><Icon name="folder" /><span>My projects</span><span className="nav-count">12</span></button>
-          <button className="nav-item"><Icon name="layers" /><span>Assets</span></button>
+          <button className="nav-item active">
+            <Icon name="grid" />
+            <span>{t("nav.create")}</span>
+          </button>
+          <button className="nav-item">
+            <Icon name="folder" />
+            <span>{t("nav.myProjects")}</span>
+            <span className="nav-count">12</span>
+          </button>
+          <button className="nav-item">
+            <Icon name="layers" />
+            <span>{t("nav.assets")}</span>
+          </button>
         </nav>
 
         <div className="sidebar-section">
-          <p className="eyebrow">Recent projects</p>
+          <p className="eyebrow">{t("nav.recentProjects")}</p>
           <div className="recent-list">
             {projects.map((project) => (
               <button
-                className={`recent-project ${selectedProject === project.id ? "selected" : ""}`}
+                className={`recent-project ${
+                  selectedProject === project.id ? "selected" : ""
+                }`}
                 key={project.id}
                 onClick={() => setSelectedProject(project.id)}
               >
@@ -268,19 +319,38 @@ export default function App() {
         <div className="sidebar-footer">
           <div className="hardware-card">
             <div className="hardware-head">
-              <span><span className="status-dot" />Local engine</span>
-              <strong>Online</strong>
+              <span>
+                <span className="status-dot" />
+                {t("hardware.engine")}
+              </span>
+              <strong>{t("hardware.online")}</strong>
             </div>
-            <div className="gpu-row"><span>RTX 4090</span><span>38% used</span></div>
-            <div className="gpu-meter"><span /></div>
-            <p>Unlimited generations</p>
+            <div className="gpu-row">
+              <span>RTX 4090</span>
+              <span>{t("hardware.gpuUsage", { percent: "38" })}</span>
+            </div>
+            <div className="gpu-meter">
+              <span />
+            </div>
+            <p>{t("hardware.unlimited")}</p>
           </div>
-          <button className="nav-item"><Icon name="help" /><span>Help & shortcuts</span></button>
-          <button className="nav-item"><Icon name="settings" /><span>Settings</span></button>
+          <button className="nav-item">
+            <Icon name="help" />
+            <span>{t("nav.help")}</span>
+          </button>
+          <button className="nav-item">
+            <Icon name="settings" />
+            <span>{t("nav.settings")}</span>
+          </button>
           <div className="profile">
             <span className="avatar">JD</span>
-            <span><strong>Jordan Davis</strong><small>Personal workspace</small></span>
-            <button aria-label="Open profile menu"><Icon name="chevron" size={16} /></button>
+            <span>
+              <strong>{t("profile.name")}</strong>
+              <small>{t("profile.workspace")}</small>
+            </span>
+            <button aria-label={t("nav.openProfileMenu")}>
+              <Icon name="chevron" size={16} />
+            </button>
           </div>
         </div>
       </aside>
@@ -288,45 +358,113 @@ export default function App() {
       <main className="main">
         <header className="topbar">
           <div>
-            <p className="eyebrow purple">PERSONAL AI STUDIO</p>
-            <h1>Create without limits.</h1>
+            <p className="eyebrow purple">{t("topbar.eyebrow")}</p>
+            <h1>{t("topbar.heading")}</h1>
           </div>
           <div className="topbar-actions">
-            <div className="engine-switch" role="group" aria-label="Generation engine">
-              <button className={engine === "local" ? "active" : ""} onClick={() => setEngine("local")}>
-                <span className="status-dot" /> Local hardware
+            <div
+              className="engine-switch"
+              role="group"
+              aria-label={t("topbar.generationEngine")}
+            >
+              <button
+                className={engine === "local" ? "active" : ""}
+                onClick={() => setEngine("local")}
+              >
+                <span className="status-dot" /> {t("topbar.localHardware")}
               </button>
-              <button className={engine === "api" ? "active" : ""} onClick={() => setEngine("api")}>Custom API</button>
+              <button
+                className={engine === "api" ? "active" : ""}
+                onClick={() => setEngine("api")}
+              >
+                {t("topbar.customApi")}
+              </button>
             </div>
-            <button className="icon-button" aria-label="Notifications"><Icon name="bell" /></button>
+            <div
+              className="locale-switch"
+              role="group"
+              aria-label={t("topbar.language")}
+            >
+              <Icon name="globe" size={15} />
+              {supportedLocales.map((item) => (
+                <button
+                  key={item}
+                  className={locale === item ? "active" : ""}
+                  onClick={() => setLocale(item)}
+                  aria-pressed={locale === item}
+                  title={LOCALE_LABELS[item]}
+                >
+                  {item === "zh-CN" ? "中文" : "EN"}
+                </button>
+              ))}
+            </div>
+            <button
+              className="icon-button"
+              aria-label={t("topbar.notifications")}
+            >
+              <Icon name="bell" />
+            </button>
           </div>
         </header>
 
         <div className="workspace">
           <section className="creator-panel">
             <div className="step-tabs" role="tablist">
-              <button className={mode === "audio" ? "active" : ""} onClick={() => setMode("audio")}>
+              <button
+                className={mode === "audio" ? "active" : ""}
+                onClick={() => setMode("audio")}
+              >
                 <span className="step-number">1</span>
-                <span><small>STEP ONE</small><strong>Sound</strong></span>
+                <span>
+                  <small>{t("step.one")}</small>
+                  <strong>{t("step.sound")}</strong>
+                </span>
                 {mode !== "audio" && <Icon name="check" size={16} />}
               </button>
               <span className="step-line" />
-              <button className={mode === "visuals" ? "active" : ""} onClick={() => setMode("visuals")}>
+              <button
+                className={mode === "visuals" ? "active" : ""}
+                onClick={() => setMode("visuals")}
+              >
                 <span className="step-number">2</span>
-                <span><small>STEP TWO</small><strong>Visuals</strong></span>
+                <span>
+                  <small>{t("step.two")}</small>
+                  <strong>{t("step.visuals")}</strong>
+                </span>
               </button>
             </div>
 
             {mode === "audio" ? (
               <div className="form-content">
                 <div className="section-heading">
-                  <div><p className="eyebrow">BUILD YOUR SOUNDTRACK</p><h2>Start with a sound.</h2></div>
-                  {audioSource === "generate" && <button className="text-button"><Icon name="wand" size={16} /> Inspire me</button>}
+                  <div>
+                    <p className="eyebrow">{t("audio.eyebrow")}</p>
+                    <h2>{t("audio.heading")}</h2>
+                  </div>
+                  {audioSource === "generate" && (
+                    <button className="text-button">
+                      <Icon name="wand" size={16} /> {t("audio.inspire")}
+                    </button>
+                  )}
                 </div>
 
-                <div className="source-tabs" role="group" aria-label="Audio source">
-                  <button className={audioSource === "generate" ? "active" : ""} onClick={() => setAudioSource("generate")}><Icon name="sparkles" size={15} /> Generate audio</button>
-                  <button className={audioSource === "upload" ? "active" : ""} onClick={() => setAudioSource("upload")}><Icon name="upload" size={15} /> Upload track</button>
+                <div
+                  className="source-tabs"
+                  role="group"
+                  aria-label={t("audio.sourceLabel")}
+                >
+                  <button
+                    className={audioSource === "generate" ? "active" : ""}
+                    onClick={() => setAudioSource("generate")}
+                  >
+                    <Icon name="sparkles" size={15} /> {t("audio.generate")}
+                  </button>
+                  <button
+                    className={audioSource === "upload" ? "active" : ""}
+                    onClick={() => setAudioSource("upload")}
+                  >
+                    <Icon name="upload" size={15} /> {t("audio.upload")}
+                  </button>
                 </div>
 
                 {audioSource === "generate" ? (
@@ -336,32 +474,67 @@ export default function App() {
                         value={prompt}
                         onChange={(event) => setPrompt(event.target.value)}
                         maxLength={500}
-                        aria-label="Music prompt"
+                        aria-label={t("audio.promptLabel")}
                       />
                       <span>{prompt.length} / 500</span>
                     </div>
                     <div className="field-group">
-                      <div className="field-label"><label>Genre</label><button>View all</button></div>
+                      <div className="field-label">
+                        <label>{t("audio.genre")}</label>
+                        <button>{t("audio.viewAll")}</button>
+                      </div>
                       <div className="chip-row">
-                        {genres.map((item) => <button key={item} className={genre === item ? "selected" : ""} onClick={() => setGenre(item)}>{item}</button>)}
+                        {genres.map((item) => (
+                          <button
+                            key={item}
+                            className={genre === item ? "selected" : ""}
+                            onClick={() => setGenre(item)}
+                          >
+                            {item}
+                          </button>
+                        ))}
                       </div>
                     </div>
                     <div className="field-group">
-                      <div className="field-label"><label>Mood</label></div>
+                      <div className="field-label">
+                        <label>{t("audio.mood")}</label>
+                      </div>
                       <div className="chip-row">
-                        {moods.map((item) => <button key={item} className={mood === item ? "selected" : ""} onClick={() => setMood(item)}>{item}</button>)}
+                        {moods.map((item) => (
+                          <button
+                            key={item}
+                            className={mood === item ? "selected" : ""}
+                            onClick={() => setMood(item)}
+                          >
+                            {item}
+                          </button>
+                        ))}
                       </div>
                     </div>
                   </>
                 ) : (
-                  <label className={`upload-zone ${audioFile ? "has-file" : ""}`}>
-                    <input type="file" accept=".mp3,.wav,.flac,audio/mpeg,audio/wav,audio/flac" onChange={(event) => selectAudio(event.target.files?.[0])} />
-                    <span className="upload-icon"><Icon name={audioFile ? "check" : "upload"} size={21} /></span>
-                    <span>
-                      <strong>{audioFile ? audioFile.name : "Drop your track here"}</strong>
-                      <small>{audioFile ? `${(audioFile.size / 1024 / 1024).toFixed(1)} MB · Ready to analyze` : "MP3, WAV or FLAC · up to 100MB"}</small>
+                  <label
+                    className={`upload-zone ${audioFile ? "has-file" : ""}`}
+                  >
+                    <input
+                      type="file"
+                      accept=".mp3,.wav,.flac,audio/mpeg,audio/wav,audio/flac"
+                      onChange={(event) => selectAudio(event.target.files?.[0])}
+                    />
+                    <span className="upload-icon">
+                      <Icon name={audioFile ? "check" : "upload"} size={21} />
                     </span>
-                    <b>{audioFile ? "Replace" : "Browse"}</b>
+                    <span>
+                      <strong>
+                        {audioFile ? audioFile.name : t("audio.dropTrack")}
+                      </strong>
+                      <small>
+                        {audioFile
+                          ? `${(audioFile.size / 1024 / 1024).toFixed(1)} MB · ${t("audio.readyToAnalyze")}`
+                          : t("audio.dropTrackHint")}
+                      </small>
+                    </span>
+                    <b>{audioFile ? t("audio.replace") : t("audio.browse")}</b>
                   </label>
                 )}
 
@@ -369,84 +542,223 @@ export default function App() {
                   <div className="analysis-card">
                     <div className="analysis-wave">
                       <MiniWaveform />
-                      {[13, 27, 42, 61, 79, 92].map((left) => <i key={left} style={{ left: `${left}%` }} />)}
+                      {[13, 27, 42, 61, 79, 92].map((left) => (
+                        <i key={left} style={{ left: `${left}%` }} />
+                      ))}
                     </div>
                     <div className="analysis-stats">
-                      <span><small>BPM</small><strong>118</strong></span>
-                      <span><small>KEY</small><strong>F min</strong></span>
-                      <span><small>DURATION</small><strong>2:14</strong></span>
-                      <span><small>PEAKS</small><strong>46</strong></span>
+                      <span>
+                        <small>{t("audio.analysis.bpm")}</small>
+                        <strong>118</strong>
+                      </span>
+                      <span>
+                        <small>{t("audio.analysis.key")}</small>
+                        <strong>F min</strong>
+                      </span>
+                      <span>
+                        <small>{t("audio.analysis.duration")}</small>
+                        <strong>2:14</strong>
+                      </span>
+                      <span>
+                        <small>{t("audio.analysis.peaks")}</small>
+                        <strong>46</strong>
+                      </span>
                     </div>
                   </div>
                 )}
 
                 <div className="controls-grid">
                   <div className="range-field">
-                    <div className="field-label"><label htmlFor="duration">Duration</label><output>{duration}s</output></div>
-                    <input id="duration" type="range" min="15" max="240" value={duration} onChange={(event) => setDuration(Number(event.target.value))} />
-                    <div className="range-limits"><span>0:15</span><span>4:00</span></div>
+                    <div className="field-label">
+                      <label htmlFor="duration">{t("audio.duration")}</label>
+                      <output>{duration}s</output>
+                    </div>
+                    <input
+                      id="duration"
+                      type="range"
+                      min="15"
+                      max="240"
+                      value={duration}
+                      onChange={(event) =>
+                        setDuration(Number(event.target.value))
+                      }
+                    />
+                    <div className="range-limits">
+                      <span>0:15</span>
+                      <span>4:00</span>
+                    </div>
                   </div>
                   <div className="instrumental-control">
-                    <div><strong>Instrumental</strong><small>Create without vocals</small></div>
-                    <button className="toggle active" aria-label="Toggle instrumental"><span /></button>
+                    <div>
+                      <strong>{t("audio.instrumental")}</strong>
+                      <small>{t("audio.instrumentalHint")}</small>
+                    </div>
+                    <button
+                      className="toggle active"
+                      aria-label={t("audio.instrumental")}
+                    >
+                      <span />
+                    </button>
                   </div>
                 </div>
 
-                <button className="continue-button" onClick={() => setMode("visuals")}>
-                  Continue to visuals <Icon name="chevron" size={18} />
+                <button
+                  className="continue-button"
+                  onClick={() => setMode("visuals")}
+                >
+                  {t("audio.continueToVisuals")}{" "}
+                  <Icon name="chevron" size={18} />
                 </button>
               </div>
             ) : (
               <div className="form-content">
                 <div className="section-heading">
-                  <div><p className="eyebrow">DIRECT YOUR VIDEO</p><h2>Choose a visual language.</h2></div>
-                  <button className="text-button"><Icon name="wand" size={16} /> Surprise me</button>
+                  <div>
+                    <p className="eyebrow">{t("visuals.eyebrow")}</p>
+                    <h2>{t("visuals.heading")}</h2>
+                  </div>
+                  <button className="text-button">
+                    <Icon name="wand" size={16} /> {t("visuals.surprise")}
+                  </button>
                 </div>
                 <div className="visual-columns">
                   <div className="reference-block">
-                    <div className="field-label"><label>Character reference</label><span className="optional">OPTIONAL</span></div>
-                    <label className={`reference-upload ${referencePreview ? "has-image" : ""}`}>
-                      <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => selectReference(event.target.files?.[0])} />
-                      {referencePreview ? <img src={referencePreview} alt="Character reference preview" /> : <span><Icon name="image" size={21} /><strong>Add character</strong><small>Face, pose or OC art</small></span>}
+                    <div className="field-label">
+                      <label>{t("visuals.characterReference")}</label>
+                      <span className="optional">{t("visuals.optional")}</span>
+                    </div>
+                    <label
+                      className={`reference-upload ${
+                        referencePreview ? "has-image" : ""
+                      }`}
+                    >
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(event) =>
+                          selectReference(event.target.files?.[0])
+                        }
+                      />
+                      {referencePreview ? (
+                        <img
+                          src={referencePreview}
+                          alt={t("visuals.addCharacter")}
+                        />
+                      ) : (
+                        <span>
+                          <Icon name="image" size={21} />
+                          <strong>{t("visuals.addCharacter")}</strong>
+                          <small>{t("visuals.addCharacterHint")}</small>
+                        </span>
+                      )}
                     </label>
                   </div>
                   <div className="consistency-card">
-                    <div><strong>Character consistency</strong><small>IP-Adapter + InstantID</small></div>
-                    <button className="toggle active" aria-label="Toggle character consistency"><span /></button>
-                    <p>Preserves identity, wardrobe, and facial features across every scene.</p>
-                    {referenceFile && <em><Icon name="check" size={12} /> Reference locked</em>}
+                    <div>
+                      <strong>{t("visuals.consistency")}</strong>
+                      <small>{t("visuals.consistencyHint")}</small>
+                    </div>
+                    <button
+                      className="toggle active"
+                      aria-label={t("visuals.consistency")}
+                    >
+                      <span />
+                    </button>
+                    <p>{t("visuals.consistencyDetail")}</p>
+                    {referenceFile && (
+                      <em>
+                        <Icon name="check" size={12} />{" "}
+                        {t("visuals.referenceLocked")}
+                      </em>
+                    )}
                   </div>
                 </div>
                 <div className="style-grid">
                   {visualStyles.map((style, index) => (
-                    <button key={style} className={`style-card style-${index} ${visualStyle === style ? "selected" : ""}`} onClick={() => setVisualStyle(style)}>
-                      <span className="style-image" /><strong>{style}</strong>
+                    <button
+                      key={style}
+                      className={`style-card style-${index} ${
+                        visualStyle === style ? "selected" : ""
+                      }`}
+                      onClick={() => setVisualStyle(style)}
+                    >
+                      <span className="style-image" />
+                      <strong>{style}</strong>
                     </button>
                   ))}
                 </div>
                 <div className="field-group">
-                  <div className="field-label"><label htmlFor="camera">Camera direction</label></div>
-                  <textarea id="camera" className="compact-textarea" defaultValue="Slow dolly forward, orbit around the subject, shallow depth of field." />
+                  <div className="field-label">
+                    <label htmlFor="camera">
+                      {t("visuals.cameraDirection")}
+                    </label>
+                  </div>
+                  <textarea
+                    id="camera"
+                    className="compact-textarea"
+                    defaultValue={t("visuals.cameraPlaceholder")}
+                  />
                 </div>
                 <div className="scene-builder">
-                  <div className="field-label"><label>Scene timeline</label><button><Icon name="plus" size={13} /> Add scene</button></div>
-                  <div className="scene-row"><span>00:00 — 00:24</span><input aria-label="Scene one prompt" defaultValue="Walking alone beneath neon signs in the rain" /></div>
-                  <div className="scene-row"><span>00:24 — 00:48</span><input aria-label="Scene two prompt" defaultValue="Close-up, looking toward the city horizon" /></div>
+                  <div className="field-label">
+                    <label>{t("visuals.sceneTimeline")}</label>
+                    <button>
+                      <Icon name="plus" size={13} /> {t("visuals.addScene")}
+                    </button>
+                  </div>
+                  <div className="scene-row">
+                    <span>00:00 — 00:24</span>
+                    <input
+                      aria-label={t("visuals.sceneOne")}
+                      defaultValue={t("visuals.sceneOne")}
+                    />
+                  </div>
+                  <div className="scene-row">
+                    <span>00:24 — 00:48</span>
+                    <input
+                      aria-label={t("visuals.sceneTwo")}
+                      defaultValue={t("visuals.sceneTwo")}
+                    />
+                  </div>
                 </div>
                 <div className="range-field">
-                  <div className="field-label"><label htmlFor="motion">Motion intensity</label><output>{motion}%</output></div>
-                  <input id="motion" type="range" min="0" max="100" value={motion} onChange={(event) => setMotion(Number(event.target.value))} />
-                  <div className="range-limits"><span>Subtle</span><span>Dynamic</span></div>
+                  <div className="field-label">
+                    <label htmlFor="motion">
+                      {t("visuals.motionIntensity")}
+                    </label>
+                    <output>{motion}%</output>
+                  </div>
+                  <input
+                    id="motion"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={motion}
+                    onChange={(event) => setMotion(Number(event.target.value))}
+                  />
+                  <div className="range-limits">
+                    <span>{t("visuals.motionSubtle")}</span>
+                    <span>{t("visuals.motionDynamic")}</span>
+                  </div>
                 </div>
                 <label className="sync-option">
                   <input type="checkbox" defaultChecked />
-                  <span className="custom-checkbox"><Icon name="check" size={13} /></span>
-                  <span><strong>Beat-synced cuts</strong><small>Match scene changes and zooms to detected transients</small></span>
+                  <span className="custom-checkbox">
+                    <Icon name="check" size={13} />
+                  </span>
+                  <span>
+                    <strong>{t("visuals.beatSynced")}</strong>
+                    <small>{t("visuals.beatSyncedHint")}</small>
+                  </span>
                 </label>
-                <button className="generate-button" onClick={startGeneration} disabled={generating}>
+                <button
+                  className="generate-button"
+                  onClick={startGeneration}
+                  disabled={generating}
+                >
                   <Icon name="sparkles" size={19} />
-                  {generating ? "Generation in progress" : "Generate music video"}
-                  {!generating && <span>Unlimited</span>}
+                  {generating ? t("visuals.generating") : t("visuals.generate")}
+                  {!generating && <span>{t("visuals.unlimited")}</span>}
                 </button>
               </div>
             )}
@@ -454,8 +766,16 @@ export default function App() {
 
           <aside className="preview-panel">
             <div className="preview-header">
-              <div><p className="eyebrow">LIVE PREVIEW</p><h3>Neon Afterglow</h3></div>
-              <button className="more-button" aria-label="More options">•••</button>
+              <div>
+                <p className="eyebrow">{t("preview.eyebrow")}</p>
+                <h3>Neon Afterglow</h3>
+              </div>
+              <button
+                className="more-button"
+                aria-label={t("preview.moreOptions")}
+              >
+                •••
+              </button>
             </div>
 
             <div className="video-frame">
@@ -466,80 +786,228 @@ export default function App() {
                 <div className="city city-left" />
                 <div className="city city-right" />
               </div>
-              <button className="video-play" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause preview" : "Play preview"}>
+              <button
+                className="video-play"
+                onClick={() => setPlaying(!playing)}
+                aria-label={playing ? t("preview.pause") : t("preview.play")}
+              >
                 <Icon name={playing ? "pause" : "play"} size={22} />
               </button>
               <span className="resolution">1080P</span>
-              <div className="video-time"><span>0:32</span><span>2:14</span></div>
-              <div className="video-progress"><span /></div>
+              <div className="video-time">
+                <span>0:32</span>
+                <span>2:14</span>
+              </div>
+              <div className="video-progress">
+                <span />
+              </div>
             </div>
 
             <div className="track-card">
-              <button className="track-play" onClick={() => setPlaying(!playing)}><Icon name={playing ? "pause" : "play"} size={16} /></button>
-              <div className="track-info"><strong>Neon Afterglow</strong><small>{genre} · {mood}</small></div>
+              <button
+                className="track-play"
+                onClick={() => setPlaying(!playing)}
+                aria-label={playing ? t("preview.pause") : t("preview.play")}
+              >
+                <Icon name={playing ? "pause" : "play"} size={16} />
+              </button>
+              <div className="track-info">
+                <strong>Neon Afterglow</strong>
+                <small>
+                  {genre} · {mood}
+                </small>
+              </div>
               <MiniWaveform active={playing} />
               <span className="track-time">2:14</span>
             </div>
 
             {generating || progress === 100 ? (
-              <div className={`render-card ${progress === 100 ? "complete" : ""}`}>
+              <div
+                className={`render-card ${progress === 100 ? "complete" : ""}`}
+              >
                 <div className="render-top">
-                  <span className="render-icon"><Icon name={progress === 100 ? "check" : "sparkles"} size={17} /></span>
-                  <span><strong>{progress === 100 ? "Video ready" : progressLabel}</strong><small>{progress === 100 ? "Your export is ready to preview" : "Processing locally on RTX 4090"}</small></span>
+                  <span className="render-icon">
+                    <Icon
+                      name={progress === 100 ? "check" : "sparkles"}
+                      size={17}
+                    />
+                  </span>
+                  <span>
+                    <strong>
+                      {progress === 100
+                        ? t("preview.videoReady")
+                        : progressLabel}
+                    </strong>
+                    <small>
+                      {progress === 100
+                        ? t("preview.videoReadyHint")
+                        : t("preview.localRender")}
+                    </small>
+                  </span>
                   <strong>{progress}%</strong>
                 </div>
-                <div className="render-progress"><span style={{ width: `${progress}%` }} /></div>
+                <div className="render-progress">
+                  <span style={{ width: `${progress}%` }} />
+                </div>
               </div>
             ) : (
               <div className="empty-render">
                 <Icon name="sliders" size={20} />
-                <span><strong>Ready to create</strong><small>Configure your visuals, then generate.</small></span>
+                <span>
+                  <strong>{t("preview.readyTitle")}</strong>
+                  <small>{t("preview.readyHint")}</small>
+                </span>
               </div>
             )}
 
             <div className="action-grid">
-              <button onClick={() => setExportOpen(true)}><Icon name="download" size={17} /> Export MP4</button>
-              <button><Icon name="refresh" size={17} /> Re-run</button>
+              <button onClick={() => setExportOpen(true)}>
+                <Icon name="download" size={17} /> {t("preview.exportMp4")}
+              </button>
+              <button>
+                <Icon name="refresh" size={17} /> {t("preview.rerun")}
+              </button>
             </div>
 
             <div className="project-details">
-              <div className="details-title"><p className="eyebrow">PROJECT DETAILS</p><button>Edit</button></div>
+              <div className="details-title">
+                <p className="eyebrow">{t("preview.details")}</p>
+                <button>{t("preview.edit")}</button>
+              </div>
               <dl>
-                <div><dt><Icon name="music" size={15} />Audio model</dt><dd>MusicGen Large</dd></div>
-                <div><dt><Icon name="film" size={15} />Video model</dt><dd>AnimateDiff XL</dd></div>
-                <div><dt><Icon name="clock" size={15} />Created</dt><dd>Just now</dd></div>
+                <div>
+                  <dt>
+                    <Icon name="music" size={15} />
+                    {t("preview.audioModel")}
+                  </dt>
+                  <dd>MusicGen Large</dd>
+                </div>
+                <div>
+                  <dt>
+                    <Icon name="film" size={15} />
+                    {t("preview.videoModel")}
+                  </dt>
+                  <dd>AnimateDiff XL</dd>
+                </div>
+                <div>
+                  <dt>
+                    <Icon name="clock" size={15} />
+                    {t("preview.created")}
+                  </dt>
+                  <dd>{t("preview.createdNow")}</dd>
+                </div>
               </dl>
             </div>
           </aside>
         </div>
       </main>
 
-      <button className="mobile-create" onClick={startGeneration}><Icon name="plus" /> Create</button>
+      <button className="mobile-create" onClick={startGeneration}>
+        <Icon name="plus" /> {t("common.create")}
+      </button>
       {exportOpen && (
-        <div className="modal-backdrop" onMouseDown={() => setExportOpen(false)}>
-          <section className="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title" onMouseDown={(event) => event.stopPropagation()}>
+        <div
+          className="modal-backdrop"
+          onMouseDown={() => setExportOpen(false)}
+        >
+          <section
+            className="export-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="export-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
             <div className="modal-header">
-              <div><p className="eyebrow">FINAL RENDER</p><h2 id="export-title">Export your video</h2></div>
-              <button onClick={() => setExportOpen(false)} aria-label="Close export dialog"><Icon name="x" /></button>
+              <div>
+                <p className="eyebrow">{t("export.eyebrow")}</p>
+                <h2 id="export-title">{t("export.heading")}</h2>
+              </div>
+              <button
+                onClick={() => setExportOpen(false)}
+                aria-label={t("export.close")}
+              >
+                <Icon name="x" />
+              </button>
             </div>
-            <div className="export-summary"><span className="project-thumb neon" /><span><strong>Neon Afterglow</strong><small>2:14 · H.264 MP4</small></span></div>
+            <div className="export-summary">
+              <span className="project-thumb neon" />
+              <span>
+                <strong>Neon Afterglow</strong>
+                <small>{t("export.summary")}</small>
+              </span>
+            </div>
             <fieldset>
-              <legend>Resolution</legend>
+              <legend>{t("export.resolution")}</legend>
               <div className="option-grid resolution-options">
-                {["1080p", "4K", "4K + 60fps"].map((option) => <button key={option} className={resolution === option ? "selected" : ""} onClick={() => setResolution(option)}><strong>{option}</strong><small>{option.includes("60") ? "RIFE interpolation" : option === "4K" ? "3840 × 2160" : "1920 × 1080"}</small></button>)}
+                {["1080p", "4K", "4K + 60fps"].map((option) => (
+                  <button
+                    key={option}
+                    className={resolution === option ? "selected" : ""}
+                    onClick={() => setResolution(option)}
+                  >
+                    <strong>{option}</strong>
+                    <small>
+                      {option.includes("60")
+                        ? t("export.rife")
+                        : option === "4K"
+                          ? "3840 × 2160"
+                          : "1920 × 1080"}
+                    </small>
+                  </button>
+                ))}
               </div>
             </fieldset>
             <fieldset>
-              <legend>Aspect ratio</legend>
+              <legend>{t("export.ratio")}</legend>
               <div className="option-grid ratio-options">
-                {["16:9", "9:16", "1:1"].map((option) => <button key={option} className={aspectRatio === option ? "selected" : ""} onClick={() => setAspectRatio(option)}><i className={`ratio-shape ratio-${option.replace(":", "")}`} /><span><strong>{option}</strong><small>{option === "16:9" ? "Widescreen" : option === "9:16" ? "Reels / TikTok" : "Square"}</small></span></button>)}
+                {["16:9", "9:16", "1:1"].map((option) => (
+                  <button
+                    key={option}
+                    className={aspectRatio === option ? "selected" : ""}
+                    onClick={() => setAspectRatio(option)}
+                  >
+                    <i
+                      className={`ratio-shape ratio-${option.replace(":", "")}`}
+                    />
+                    <span>
+                      <strong>{option}</strong>
+                      <small>
+                        {option === "16:9"
+                          ? t("export.widescreen")
+                          : option === "9:16"
+                            ? t("export.vertical")
+                            : t("export.square")}
+                      </small>
+                    </span>
+                  </button>
+                ))}
               </div>
             </fieldset>
-            <div className="export-note"><Icon name="sparkles" size={16} /><span><strong>Rendered locally, always free.</strong><small>Estimated export time: {resolution.includes("4K") ? "8–12" : "3–5"} minutes</small></span></div>
-            <button className="generate-button" onClick={() => setExportOpen(false)}><Icon name="download" size={18} /> Start export <span>No credits</span></button>
+            <div className="export-note">
+              <Icon name="sparkles" size={16} />
+              <span>
+                <strong>{t("export.localNote")}</strong>
+                <small>
+                  {t("export.localNoteHint", {
+                    minutes: t(
+                      resolution.includes("4K")
+                        ? "export.minutesLong"
+                        : "export.minutesShort",
+                    ),
+                  })}
+                </small>
+              </span>
+            </div>
+            <button
+              className="generate-button"
+              onClick={() => setExportOpen(false)}
+            >
+              <Icon name="download" size={18} /> {t("export.startExport")}{" "}
+              <span>{t("export.noCredits")}</span>
+            </button>
           </section>
         </div>
       )}
     </div>
-  );
+  )
 }

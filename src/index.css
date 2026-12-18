@@ -84,6 +84,14 @@ input:focus-visible {
   place-items: center;
   background: linear-gradient(145deg, #b897ff, #7141de);
   box-shadow: 0 0 24px rgba(154, 112, 255, 0.22);
+  overflow: hidden;
+}
+
+.brand-mark img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .brand-name {
@@ -396,6 +404,45 @@ input:focus-visible {
   margin-right: 5px;
   width: 5px;
   height: 5px;
+}
+
+.locale-switch {
+  height: 35px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0c0b10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #69646f;
+}
+
+.locale-switch svg {
+  margin: 0 5px;
+  color: #77717f;
+}
+
+.locale-switch button {
+  border: 0;
+  border-radius: 6px;
+  padding: 0 9px;
+  background: transparent;
+  color: #69646f;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.locale-switch button:hover {
+  color: #c9c4ce;
+}
+
+.locale-switch button.active {
+  background: #1a1720;
+  color: #d7d2dc;
+  box-shadow: 0 1px 4px #050407;
 }
 
 .icon-button,

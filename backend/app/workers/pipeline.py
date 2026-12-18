@@ -1,3 +1,20 @@
+# -*- coding: utf-8 -*-
+"""
+@file backend/app/workers/pipeline.py
+@description 生成流水线：音频准备 → 角色锁定 → 画面渲染 → 插帧 → 节拍合成。
+@author YYC³ Team <admin@0379.email>
+@version 1.0.0
+@created 2026-12-18
+@updated 2026-12-18
+@status active
+@tags [yyc3-music-video, backend]
+
+copyright YanYuCloudCube Team
+license MIT
+
+@brief 生成流水线：音频准备 → 角色锁定 → 画面渲染 → 插帧 → 节拍合成。
+"""
+
 import json
 import os
 import subprocess
@@ -130,3 +147,9 @@ def generate_music_video(self, request: dict) -> dict[str, object]:
         "video_path": str(output_path),
         "beat_count": len(beats),
     }
+
+
+# --- End of backend/app/workers/pipeline.py | YYC³（YanYuCloudCube™ · 注册商标）---
+# 言语云³ | 言启象限 | 语枢未来
+# Words Initiate Quadrants, Language Serves as Core for Future
+# (c) 2026 YanYuCloudCube™（YYC³）· admin@0379.email
