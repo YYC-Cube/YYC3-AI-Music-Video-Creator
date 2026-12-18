@@ -1,19 +1,17 @@
 # -*- coding: utf-8 -*-
-"""
-@file .github/workflows/ci.yml
-@description YYC³ 音乐影像持续集成流水线：前端类型检查/构建/格式校验与后端依赖审计/语法校验
-@author YYC³ Team <admin@0379.email>
-@version 1.0.0
-@created 2026-12-18
-@updated 2026-12-18
-@status active
-@tags [yyc3-music-video, ci, github-actions]
-
-copyright YanYuCloudCube Team
-license MIT
-
-@brief YYC³ 音乐影像持续集成流水线
-"""
+# @file .github/workflows/ci.yml
+# @description YYC³ 音乐影像持续集成流水线：前端类型检查/构建/格式校验与后端依赖审计/语法校验
+# @author YYC³ Team <admin@0379.email>
+# @version 1.0.0
+# @created 2026-12-18
+# @updated 2026-12-18
+# @status active
+# @tags [yyc3-music-video, ci, github-actions]
+#
+# copyright YanYuCloudCube Team
+# license MIT
+#
+# @brief YYC³ 音乐影像持续集成流水线
 
 name: CI
 
