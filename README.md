@@ -53,7 +53,7 @@
   <img src="https://img.shields.io/badge/audit-pip--audit--strict-success?style=flat-square&logo=snyk&logoColor=white" alt="pip-audit" />
 </p>
 
-> 徽章数据口径：CI / Build 取自 `main` 分支工作流状态；`audit` 徽章对应 CI `backend` job 的 `pip-audit --strict` 门禁；`tests` 徽章对应当前 CI 门禁集合（类型检查、格式校验、生产构建、双语键一致性、文档元数据、依赖漏洞审计、Python 语法编译），**当前仓库尚未引入单元测试框架，无覆盖率数据**。
+> 徽章数据口径：CI / Build 取自 `main` 分支工作流状态（最近一次运行 `50261151327` 结论为 success，4 个作业全部通过）；`audit` 徽章对应 CI `backend` 作业的 `pip-audit -r backend/requirements.txt --strict` 门禁，当前输出 `No known vulnerabilities found`，7 个 Dependabot 告警已全部关闭（状态 `fixed`）；`tests` 徽章对应当前 CI 门禁集合（类型检查、格式校验、生产构建、双语键一致性、文档元数据与链接校验、依赖漏洞审计、Python 语法编译），**当前仓库尚未引入单元测试框架，无覆盖率数据**。
 
 ---
 

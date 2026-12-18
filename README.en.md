@@ -53,7 +53,7 @@ English | [简体中文](./README.md)
   <img src="https://img.shields.io/badge/audit-pip--audit--strict-success?style=flat-square&logo=snyk&logoColor=white" alt="pip-audit" />
 </p>
 
-> Badge data provenance: CI / Build reflect the `main` branch workflow status; the `audit` badge maps to the `pip-audit --strict` gate in the CI `backend` job; the `tests` badge maps to the current CI gate set (typecheck, format check, production build, bilingual key parity, documentation metadata, dependency audit, Python syntax compile). **The repository currently has no unit-test framework, so no coverage data is claimed.**
+> Badge data provenance: CI / Build reflect the `main` branch workflow status (latest run `50261151327` concluded `success` with all 4 jobs passing); the `audit` badge maps to the `pip-audit -r backend/requirements.txt --strict` gate in the CI `backend` job, currently reporting `No known vulnerabilities found` with all 7 Dependabot alerts resolved (state `fixed`); the `tests` badge maps to the current CI gate set (typecheck, format check, production build, bilingual key parity, documentation metadata and link validation, dependency audit, Python syntax compile). **The repository currently has no unit-test framework, so no coverage data is claimed.**
 
 ---
 
