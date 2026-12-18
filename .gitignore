@@ -23,6 +23,9 @@ logs/
 /.plugins/
 /.opencode-skills/
 
+# 测试覆盖率产物（本地生成，不入库）
+coverage/
+
 # Python 后端运行期产物
 __pycache__/
 *.py[cod]
