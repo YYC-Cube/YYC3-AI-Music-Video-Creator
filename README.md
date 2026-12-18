@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./public/yyc3-family.png" alt="YanYu Cloud Cube — Family π³" width="1800" />
+<img src="./public/yyc3-family.png" alt="YYC³ Family Banner" />
 
-# 言语云³ 音乐影像
+# YYC³ 音乐影像
 
 **本地算力驱动的 AI 音乐视频创作台**
 
@@ -49,11 +49,12 @@
   <img src="https://img.shields.io/badge/GPU-ComfyUI-9a70ff?style=flat-square&logo=github&logoColor=white" alt="ComfyUI" />
   <img src="https://img.shields.io/badge/render-4K%20%2F%2060fps-9a70ff?style=flat-square&logo=4k&logoColor=white" alt="4K 60fps" />
   <img src="https://img.shields.io/badge/beat--sync-FFmpeg-007272?style=flat-square&logo=ffmpeg&logoColor=white" alt="FFmpeg" />
-  <img src="https://img.shields.io/badge/tests-CI%20gated-brightgreen?style=flat-square&logo=githubactions&logoColor=white" alt="CI Gated" />
+  <img src="https://img.shields.io/badge/tests-27%20passed-brightgreen?style=flat-square&logo=vitest&logoColor=white" alt="27 Tests Passed" />
+  <img src="https://img.shields.io/badge/coverage-93%25%20stmts-brightgreen?style=flat-square&logo=vitest&logoColor=white" alt="93% Statements Coverage" />
   <img src="https://img.shields.io/badge/audit-pip--audit--strict-success?style=flat-square&logo=snyk&logoColor=white" alt="pip-audit" />
 </p>
 
-> 徽章数据口径：CI / Build 取自 `main` 分支工作流状态（最近一次运行 `50261151327` 结论为 success，4 个作业全部通过）；`audit` 徽章对应 CI `backend` 作业的 `pip-audit -r backend/requirements.txt --strict` 门禁，当前输出 `No known vulnerabilities found`，7 个 Dependabot 告警已全部关闭（状态 `fixed`）；`tests` 徽章对应当前 CI 门禁集合（类型检查、格式校验、生产构建、双语键一致性、文档元数据与链接校验、依赖漏洞审计、Python 语法编译），**当前仓库尚未引入单元测试框架，无覆盖率数据**。
+> 徽章数据口径：CI / Build 取自 `main` 分支工作流状态（最近一次运行 `50261151327` 结论为 success，4 个作业全部通过）；`audit` 徽章对应 CI `backend` 作业的 `pip-audit -r backend/requirements.txt --strict` 门禁，当前输出 `No known vulnerabilities found`，7 个 Dependabot 告警已全部关闭（状态 `fixed`）；`tests` 徽章对应当前 CI 门禁集合（类型检查、格式校验、生产构建、双语键一致性、文档元数据与链接校验、依赖漏洞审计、Python 语法编译），**覆盖率取自 CI `vitest run --coverage` 实证（2026-12-18，27 用例、语句 93.1%、行 95%）。**
 
 ---
 
@@ -68,12 +69,12 @@
 
 ## 一、项目简介
 
-言语云³ 音乐影像（`yyc3-music-video`）是一个**本地优先**的 AI 音乐视频创作平台。你在浏览器中编排音频与画面参数，由本机 Celery Worker 驱动 ComfyUI 与 FFmpeg 完成渲染，最终导出节拍同步的 MP4。全部算力留在自有 GPU 上，无需云端额度、不上传素材、无内容审核排队。
+YYC³ 音乐影像（`yyc3-music-video`）是一个**本地优先**的 AI 音乐视频创作平台。你在浏览器中编排音频与画面参数，由本机 Celery Worker 驱动 ComfyUI 与 FFmpeg 完成渲染，最终导出节拍同步的 MP4。全部算力留在自有 GPU 上，无需云端额度、不上传素材、无内容审核排队。
 
 **核心能力**：提示词或上传曲目生成配乐、librosa 精确节拍分析、角色参考图跨场景一致性锁定、AnimateDiff / SVD 画面渲染、可选 RIFE 60fps 插帧、节拍同步色彩脉冲、16:9 / 9:16 / 1:1 三种比例与 1080p / 4K 输出。
 
 <div align="center">
-  <img src="./public/yyc3-dong-music.png" alt="言语云³ 音乐影像 — 创作工作台" width="1804" />
+  <img src="./public/yyc3-dong-music.png" alt="YYC³ 音乐影像 — 创作工作台" width="1804" />
 </div>
 
 ## 二、架构可视化
@@ -154,7 +155,7 @@ yyc3-music-video/
 │   ├── i18n/
 │   │   ├── engine.ts             # i18n 引擎装配（默认 zh-CN）
 │   │   ├── index.tsx             # I18nProvider 与 useI18n
-│   │   └── locales/{zh-CN,en}.ts # 双语资源包（各 117 键）
+│   │   └── locales/{zh-CN,en}.ts # 双语资源包（各 124 键）
 │   └── vite-env.d.ts
 ├── backend/
 │   ├── app/
@@ -240,6 +241,7 @@ curl http://localhost:8000/health
 | `pnpm typecheck` | 仅执行 `tsc --noEmit` |
 | `pnpm format` | 使用 oxfmt 格式化代码 |
 | `pnpm format:check` | 校验代码格式（CI 门禁） |
+| `pnpm test` / `pnpm test:coverage` | 运行单元与组件测试 / 含覆盖率 |
 | `node --experimental-strip-types scripts/check-i18n-parity.mjs` | 校验双语语言包键一致性 |
 | `node scripts/check-docs-frontmatter.mjs` | 校验文档标头标尾合规性 |
 
@@ -249,7 +251,7 @@ curl http://localhost:8000/health
 
 | 维度 | 说明 |
 | ---- | ---- |
-| 覆盖语种 | 中文（`zh-CN`）、英文（`en`），资源包各 117 个键，键集合完全一致 |
+| 覆盖语种 | 中文（`zh-CN`）、英文（`en`），资源包各 124 个键，键集合完全一致 |
 | 默认语种 | **中文（`zh-CN`）** —— 引擎显式声明 `locale`，不受浏览器语言探测影响 |
 | 切换方式 | 顶栏语言切换器，切换后同步 `<html lang>` 与 `dir` 属性 |
 | 键路径 | 点号分层，如 `audio.heading`、`visuals.beatSyncedHint` |
@@ -272,6 +274,8 @@ function Example() {
 | 文档 | 说明 |
 | ---- | ---- |
 | [文档架构导航](./docs/00-YYC3-项目总览-目录索引/0001-YYC3-项目总览-文档架构导航.md) | 文档体系总索引与阅读路径 |
+| [行业对标分析](./docs/00-YYC3-项目总览-目录索引/0004-YYC3-项目总览-行业对标分析.md) | 竞品技术拆解与定位评估 |
+| [生产闭环与演进路线](./docs/00-YYC3-项目总览-目录索引/0005-YYC3-项目总览-生产闭环与演进路线.md) | 闭环现状与四阶段演进路线 |
 | [架构设计文档](./ARCHITECTURE.md) | 系统架构、API 契约、Worker 流水线 |
 | [快速开始](./docs/03-YYC3-开发-实施阶段/0301-YYC3-开发-快速开始.md) | 环境准备与启动指引 |
 | [环境配置](./docs/03-YYC3-开发-实施阶段/0302-YYC3-开发-环境配置.md) | 环境变量、ComfyUI 集成、GPU 要求 |
@@ -299,7 +303,7 @@ function Example() {
 提交前请确保以下命令全部通过：
 
 ```bash
-pnpm typecheck && pnpm format:check && pnpm build
+pnpm typecheck && pnpm format:check && pnpm test && pnpm build
 node --experimental-strip-types scripts/check-i18n-parity.mjs
 node scripts/check-docs-frontmatter.mjs
 ```

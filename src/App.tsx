@@ -1,148 +1,82 @@
 import { useEffect, useMemo, useState } from "react"
 
+import {
+  Bell,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  Clock,
+  Download,
+  Film,
+  Folder,
+  Globe,
+  Image as ImageIcon,
+  Layers,
+  LayoutGrid,
+  Music,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Settings,
+  SlidersHorizontal,
+  Sparkles,
+  Upload,
+  WandSparkles,
+  X,
+} from "lucide-react"
+
 import { LOCALE_LABELS, useI18n } from "@/i18n"
+import {
+  checkHealth,
+  buildDownloadUrl,
+  pollGeneration,
+  submitGeneration,
+  uploadAudio,
+  uploadCharacterReference,
+  type AudioAnalysis,
+  type GenerationPayload,
+} from "@/lib/api"
+import { publicAsset } from "@/lib/publicAsset"
 
-type IconName = "sparkles" | "grid" | "folder" | "layers" | "settings" | "help" | "bell" | "chevron" | "play" | "pause" | "wand" | "clock" | "download" | "refresh" | "plus" | "music" | "film" | "sliders" | "check" | "upload" | "image" | "globe" | "x"
+const iconMap = {
+  sparkles: Sparkles,
+  grid: LayoutGrid,
+  folder: Folder,
+  layers: Layers,
+  settings: Settings,
+  help: CircleHelp,
+  bell: Bell,
+  chevron: ChevronRight,
+  play: Play,
+  pause: Pause,
+  wand: WandSparkles,
+  clock: Clock,
+  download: Download,
+  refresh: RefreshCw,
+  plus: Plus,
+  music: Music,
+  film: Film,
+  sliders: SlidersHorizontal,
+  check: Check,
+  upload: Upload,
+  image: ImageIcon,
+  globe: Globe,
+  x: X,
+} as const
 
-const iconPaths: Record<IconName, React.ReactNode> = {
-  sparkles: (
-    <>
-      <path d="m12 3-1.25 3.2a4.5 4.5 0 0 1-2.55 2.55L5 10l3.2 1.25a4.5 4.5 0 0 1 2.55 2.55L12 17l1.25-3.2a4.5 4.5 0 0 1 2.55-2.55L19 10l-3.2-1.25a4.5 4.5 0 0 1-2.55-2.55L12 3Z" />
-      <path d="m5 17-.5 1.3a2 2 0 0 1-1.2 1.2L2 20l1.3.5a2 2 0 0 1 1.2 1.2L5 23l.5-1.3a2 2 0 0 1 1.2-1.2L8 20l-1.3-.5a2 2 0 0 1-1.2-1.2L5 17Z" />
-    </>
-  ),
-  grid: (
-    <>
-      <rect x="3" y="3" width="7" height="7" rx="2" />
-      <rect x="14" y="3" width="7" height="7" rx="2" />
-      <rect x="3" y="14" width="7" height="7" rx="2" />
-      <rect x="14" y="14" width="7" height="7" rx="2" />
-    </>
-  ),
-  folder: (
-    <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2h7.5A2.5 2.5 0 0 1 21 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5v-10Z" />
-  ),
-  layers: (
-    <>
-      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-      <path d="m3 12 9 5 9-5" />
-      <path d="m3 16 9 5 9-5" />
-    </>
-  ),
-  settings: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.63 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.63 1.7 1.7 0 0 0 10 3.08V3h4v.08A1.7 1.7 0 0 0 15 4.63a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.37 9 1.7 1.7 0 0 0 20.92 10H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z" />
-    </>
-  ),
-  help: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.6 9a2.5 2.5 0 1 1 3.45 2.32c-.7.3-1.05.8-1.05 1.68" />
-      <path d="M12 17h.01" />
-    </>
-  ),
-  bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />,
-  chevron: <path d="m9 18 6-6-6-6" />,
-  play: <path d="m8 5 11 7-11 7V5Z" />,
-  pause: (
-    <>
-      <path d="M8 5v14" />
-      <path d="M16 5v14" />
-    </>
-  ),
-  wand: (
-    <>
-      <path d="m15 4 5 5L8.5 20.5a2.1 2.1 0 0 1-3-3L17 6" />
-      <path d="m6 4 .5 1.5L8 6l-1.5.5L6 8l-.5-1.5L4 6l1.5-.5L6 4ZM18 14l.5 1.5 1.5.5-1.5.5L18 18l-.5-1.5L16 16l1.5-.5L18 14Z" />
-    </>
-  ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
-  download: (
-    <>
-      <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
-      <path d="M5 20h14" />
-    </>
-  ),
-  refresh: (
-    <>
-      <path d="M20 7v5h-5" />
-      <path d="M4 17a8 8 0 0 0 13.5 1.5L20 12M4 12l2.5-6.5A8 8 0 0 1 20 7" />
-    </>
-  ),
-  plus: <path d="M12 5v14M5 12h14" />,
-  music: (
-    <>
-      <path d="M9 18V5l10-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="16" cy="16" r="3" />
-    </>
-  ),
-  film: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4" />
-    </>
-  ),
-  sliders: (
-    <>
-      <path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10" />
-      <circle cx="12" cy="6" r="2" />
-      <circle cx="16" cy="12" r="2" />
-      <circle cx="8" cy="18" r="2" />
-    </>
-  ),
-  check: <path d="m5 12 4 4L19 6" />,
-  upload: (
-    <>
-      <path d="M12 16V4m0 0L7 9m5-5 5 5" />
-      <path d="M5 15v4h14v-4" />
-    </>
-  ),
-  image: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <circle cx="9" cy="10" r="2" />
-      <path d="m21 15-5-5L5 20" />
-    </>
-  ),
-  x: <path d="m6 6 12 12M18 6 6 18" />,
-  globe: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18" />
-      <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z" />
-    </>
-  ),
-}
+/** 图标键名，通过 <Icon name="..." /> 使用。 */
+type IconName = keyof typeof iconMap
 
-/** Icon 组件属性。 */
 interface IconProps {
   name: IconName
   size?: number
 }
 
+/** 统一功能图标入口（lucide-react，依据团队《品牌图标规范》§八）。 */
 function Icon({ name, size = 18 }: IconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {iconPaths[name]}
-    </svg>
-  )
+  const Component = iconMap[name]
+  return <Component size={size} strokeWidth={1.8} aria-hidden="true" />
 }
 
 const genres = [
@@ -188,8 +122,8 @@ const projects = [
   },
 ]
 
-/** 品牌标识图标（言语云³ YanYu Cloud）。 */
-const BRAND_LOGO = "/yyc3-icons/web/favicon-128.png"
+/** 品牌标识图标（YYC³ 品牌标识）。 */
+const BRAND_LOGO = publicAsset("yyc3-icons/web/favicon-64.png")
 
 function MiniWaveform({ active = false }: { active?: boolean }) {
   const bars = [
@@ -230,9 +164,32 @@ export default function App() {
   const [exportOpen, setExportOpen] = useState(false)
   const [resolution, setResolution] = useState("1080p")
   const [aspectRatio, setAspectRatio] = useState("16:9")
+  // 真实后端状态：null=探测中，true=在线（走真实 API），false=离线（降级模拟）
+  const [backendOnline, setBackendOnline] = useState<boolean | null>(null)
+  const [jobId, setJobId] = useState<string | null>(null)
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null)
+  const [uploadingAudio, setUploadingAudio] = useState(false)
+  const [audioAnalysis, setAudioAnalysis] = useState<AudioAnalysis | null>(null)
+  const [referenceAssetId, setReferenceAssetId] = useState<string | null>(null)
 
+  // 挂载时探测后端可达性，决定真实模式或离线模拟模式
   useEffect(() => {
-    if (!generating) return
+    let cancelled = false
+    checkHealth()
+      .then(() => {
+        if (!cancelled) setBackendOnline(true)
+      })
+      .catch(() => {
+        if (!cancelled) setBackendOnline(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // 离线模拟进度（仅当后端不可达时生效）
+  useEffect(() => {
+    if (!generating || backendOnline !== false) return
     const interval = window.setInterval(() => {
       setProgress((value) => {
         if (value >= 100) {
@@ -244,7 +201,7 @@ export default function App() {
       })
     }, 500)
     return () => window.clearInterval(interval)
-  }, [generating])
+  }, [generating, backendOnline])
 
   const progressLabel = useMemo(() => {
     if (progress < 30) return t("preview.stageCompose")
@@ -253,13 +210,95 @@ export default function App() {
     return t("preview.stageStitch")
   }, [progress, t])
 
-  function startGeneration() {
+  const engineLabel = useMemo(() => {
+    if (backendOnline === null) return t("topbar.detecting")
+    return backendOnline ? t("topbar.engineOnline") : t("topbar.engineOffline")
+  }, [backendOnline, t])
+
+  /** 真实模式：提交任务并轮询后端进度。 */
+  async function runRealGeneration() {
     setProgress(4)
     setGenerating(true)
+    setDownloadUrl(null)
+    try {
+      const payload: GenerationPayload = {
+        prompt: audioSource === "generate" ? prompt : null,
+        audio_asset_id: audioAnalysis?.asset_id ?? null,
+        character_reference_id: referenceAssetId,
+        genre,
+        mood,
+        duration_seconds: duration,
+        visual_prompt: `${prompt}, ${visualStyle} style`,
+        visual_style: visualStyle,
+        motion_intensity: motion / 100,
+        beat_sync: true,
+        separate_stems: false,
+        scenes: [],
+        resolution:
+          resolution === "4K + 60fps" ? "4k" : resolution.toLowerCase(),
+        aspect_ratio: aspectRatio,
+        interpolate_60fps: resolution.includes("60"),
+      }
+      const { job_id } = await submitGeneration(payload)
+      setJobId(job_id)
+      pollGeneration(
+        job_id,
+        (info) => {
+          setProgress(Math.min(100, info.progress ?? 0))
+          if (info.status === "success") {
+            setProgress(100)
+            setGenerating(false)
+            setDownloadUrl(info.download_url ? buildDownloadUrl(job_id) : null)
+          } else if (info.status === "failure") {
+            setGenerating(false)
+            console.error("[generation] task failed", info.result)
+          }
+        },
+        (error) => {
+          setGenerating(false)
+          console.error(
+            "[generation] polling error",
+            error.status,
+            error.message,
+          )
+        },
+      )
+    } catch (error) {
+      setGenerating(false)
+      console.error("[generation] submit failed", error)
+    }
+  }
+
+  function startGeneration() {
+    setProgress(4)
+    if (backendOnline) {
+      void runRealGeneration()
+    } else {
+      setGenerating(true)
+    }
   }
 
   function selectAudio(file?: File) {
-    if (file) setAudioFile(file)
+    if (!file) return
+    setAudioFile(file)
+    setAudioAnalysis(null)
+    // 后端在线时立即上传并回填真实分析（BPM / 时长）
+    if (backendOnline) {
+      setUploadingAudio(true)
+      uploadAudio(file)
+        .then((analysis) => {
+          setAudioAnalysis(analysis)
+          if (analysis.duration_seconds >= 15) {
+            setDuration(Math.min(240, Math.round(analysis.duration_seconds)))
+          }
+        })
+        .catch((error: unknown) => {
+          console.error("[audio] upload/analysis failed", error)
+        })
+        .finally(() => {
+          setUploadingAudio(false)
+        })
+    }
   }
 
   function selectReference(file?: File) {
@@ -267,6 +306,14 @@ export default function App() {
     if (referencePreview) URL.revokeObjectURL(referencePreview)
     setReferenceFile(file)
     setReferencePreview(URL.createObjectURL(file))
+    setReferenceAssetId(null)
+    if (backendOnline) {
+      uploadCharacterReference(file)
+        .then((meta) => setReferenceAssetId(meta.asset_id))
+        .catch((error: unknown) => {
+          console.error("[reference] upload failed", error)
+        })
+    }
   }
 
   return (
@@ -274,7 +321,7 @@ export default function App() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark">
-            <img src={BRAND_LOGO} alt="YYC³ 言语云³" width={22} height={22} />
+            <img src={BRAND_LOGO} alt="YYC³" width={22} height={22} />
           </span>
           <span className="brand-name">{t("app.shortName")} / STUDIO</span>
         </div>
@@ -320,14 +367,22 @@ export default function App() {
           <div className="hardware-card">
             <div className="hardware-head">
               <span>
-                <span className="status-dot" />
+                <span
+                  className={`status-dot ${
+                    backendOnline === false ? "offline" : ""
+                  }`}
+                />
                 {t("hardware.engine")}
               </span>
-              <strong>{t("hardware.online")}</strong>
+              <strong>{engineLabel}</strong>
             </div>
             <div className="gpu-row">
-              <span>RTX 4090</span>
-              <span>{t("hardware.gpuUsage", { percent: "38" })}</span>
+              <span>{backendOnline === false ? "—" : "RTX 4090"}</span>
+              <span>
+                {backendOnline === false
+                  ? t("hardware.simMode")
+                  : t("hardware.gpuUsage", { percent: "38" })}
+              </span>
             </div>
             <div className="gpu-meter">
               <span />
@@ -541,7 +596,7 @@ export default function App() {
                 {audioSource === "upload" && audioFile && (
                   <div className="analysis-card">
                     <div className="analysis-wave">
-                      <MiniWaveform />
+                      <MiniWaveform active={uploadingAudio} />
                       {[13, 27, 42, 61, 79, 92].map((left) => (
                         <i key={left} style={{ left: `${left}%` }} />
                       ))}
@@ -549,19 +604,37 @@ export default function App() {
                     <div className="analysis-stats">
                       <span>
                         <small>{t("audio.analysis.bpm")}</small>
-                        <strong>118</strong>
+                        <strong>
+                          {uploadingAudio
+                            ? t("audio.analyzing")
+                            : (audioAnalysis?.bpm?.toFixed(0) ?? "118")}
+                        </strong>
                       </span>
                       <span>
                         <small>{t("audio.analysis.key")}</small>
-                        <strong>F min</strong>
+                        <strong>{t("audio.analysis.keyAuto")}</strong>
                       </span>
                       <span>
                         <small>{t("audio.analysis.duration")}</small>
-                        <strong>2:14</strong>
+                        <strong>
+                          {uploadingAudio
+                            ? t("audio.analyzing")
+                            : audioAnalysis
+                              ? `${Math.floor(audioAnalysis.duration_seconds / 60)}:${String(
+                                  Math.round(
+                                    audioAnalysis.duration_seconds % 60,
+                                  ),
+                                ).padStart(2, "0")}`
+                              : "2:14"}
+                        </strong>
                       </span>
                       <span>
                         <small>{t("audio.analysis.peaks")}</small>
-                        <strong>46</strong>
+                        <strong>
+                          {uploadingAudio
+                            ? t("audio.analyzing")
+                            : (audioAnalysis?.transient_times?.length ?? 46)}
+                        </strong>
                       </span>
                     </div>
                   </div>
@@ -840,8 +913,12 @@ export default function App() {
                     </strong>
                     <small>
                       {progress === 100
-                        ? t("preview.videoReadyHint")
-                        : t("preview.localRender")}
+                        ? backendOnline === false
+                          ? t("preview.simCompleteHint")
+                          : t("preview.videoReadyHint")
+                        : backendOnline === false
+                          ? t("preview.simRender")
+                          : t("preview.localRender")}
                     </small>
                   </span>
                   <strong>{progress}%</strong>
@@ -861,10 +938,21 @@ export default function App() {
             )}
 
             <div className="action-grid">
-              <button onClick={() => setExportOpen(true)}>
-                <Icon name="download" size={17} /> {t("preview.exportMp4")}
-              </button>
-              <button>
+              {downloadUrl ? (
+                <a
+                  className="action-download"
+                  href={downloadUrl}
+                  download
+                  rel="noopener"
+                >
+                  <Icon name="download" size={17} /> {t("preview.exportMp4")}
+                </a>
+              ) : (
+                <button onClick={() => setExportOpen(true)}>
+                  <Icon name="download" size={17} /> {t("preview.exportMp4")}
+                </button>
+              )}
+              <button onClick={startGeneration}>
                 <Icon name="refresh" size={17} /> {t("preview.rerun")}
               </button>
             </div>

@@ -92,7 +92,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     return html.replace(`<!-- ${slotName} -->`, content)
   }
 
-  const title = config.title ?? "言语云³ 音乐影像 | YYC³ AI Music Video Creator"
+  const title = config.title ?? "YYC³ 音乐影像 | YYC³ AI Music Video Creator"
   const description = config.description ?? ""
   // Imported HTML keeps its own favicon; default to the YYC³ brand icon.
   const favicon = config.icons?.icon ?? "/yyc3-icons/web/favicon-32.png"

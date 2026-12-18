@@ -1,7 +1,7 @@
 ---
 file: ARCHITECTURE.md
 title: YYC³ 音乐影像 — 架构设计文档
-description: 言语云³ 音乐影像本地优先 AI 音乐视频生成平台的系统架构、模块划分、数据流与部署拓扑
+description: YYC³ 音乐影像本地优先 AI 音乐视频生成平台的系统架构、模块划分、数据流与部署拓扑
 author: YYC³ Team <admin@0379.email>
 version: 1.0.0
 created: 2026-12-18
@@ -37,7 +37,7 @@ complexity: intermediate
 
 ### 1.1 设计目标
 
-言语云³ 音乐影像（`yyc3-music-video`）是一个**本地优先**的 AI 音乐视频创作平台：用户在浏览器中编排音频与画面参数，由本机 Celery Worker 驱动 ComfyUI 与 FFmpeg 完成渲染，最终导出节拍同步的 MP4。全部算力留在用户自有 GPU 上，无需云端额度。
+YYC³ 音乐影像（`yyc3-music-video`）是一个**本地优先**的 AI 音乐视频创作平台：用户在浏览器中编排音频与画面参数，由本机 Celery Worker 驱动 ComfyUI 与 FFmpeg 完成渲染，最终导出节拍同步的 MP4。全部算力留在用户自有 GPU 上，无需云端额度。
 
 ### 1.2 当前实现（已落地）
 

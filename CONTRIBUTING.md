@@ -6,7 +6,7 @@
 > _万象归元于云枢 | 深栈智启新纪元_
 > **_All things converge in cloud pivot; Deep stacks ignite a new era of intelligence_**
 
-欢迎参与 **言语云³ 音乐影像（`yyc3-music-video`）**。本项目遵循 YYC³「五高五标五化五维」核心理念，以开源级标准接受社区贡献。
+欢迎参与 **YYC³ 音乐影像（`yyc3-music-video`）**。本项目遵循 YYC³「五高五标五化五维」核心理念，以开源级标准接受社区贡献。
 
 贡献本项目即表示你同意遵守本指南与[行为准则](./CODE_OF_CONDUCT.md)。
 

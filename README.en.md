@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./public/yyc3-family.png" alt="YanYu Cloud Cube — Family π³" width="1800" />
+<img src="./public/yyc3-family.png" alt="YYC³ Family Banner" />
 
-# YanYu Cloud³ Music Studio
+# YYC³ Music Studio
 
 **An AI music video studio powered by your own GPU**
 
@@ -49,11 +49,12 @@ English | [简体中文](./README.md)
   <img src="https://img.shields.io/badge/GPU-ComfyUI-9a70ff?style=flat-square&logo=github&logoColor=white" alt="ComfyUI" />
   <img src="https://img.shields.io/badge/render-4K%20%2F%2060fps-9a70ff?style=flat-square&logo=4k&logoColor=white" alt="4K 60fps" />
   <img src="https://img.shields.io/badge/beat--sync-FFmpeg-007272?style=flat-square&logo=ffmpeg&logoColor=white" alt="FFmpeg" />
-  <img src="https://img.shields.io/badge/tests-CI%20gated-brightgreen?style=flat-square&logo=githubactions&logoColor=white" alt="CI Gated" />
+  <img src="https://img.shields.io/badge/tests-27%20passed-brightgreen?style=flat-square&logo=vitest&logoColor=white" alt="27 Tests Passed" />
+  <img src="https://img.shields.io/badge/coverage-93%25%20stmts-brightgreen?style=flat-square&logo=vitest&logoColor=white" alt="93% Statements Coverage" />
   <img src="https://img.shields.io/badge/audit-pip--audit--strict-success?style=flat-square&logo=snyk&logoColor=white" alt="pip-audit" />
 </p>
 
-> Badge data provenance: CI / Build reflect the `main` branch workflow status (latest run `50261151327` concluded `success` with all 4 jobs passing); the `audit` badge maps to the `pip-audit -r backend/requirements.txt --strict` gate in the CI `backend` job, currently reporting `No known vulnerabilities found` with all 7 Dependabot alerts resolved (state `fixed`); the `tests` badge maps to the current CI gate set (typecheck, format check, production build, bilingual key parity, documentation metadata and link validation, dependency audit, Python syntax compile). **The repository currently has no unit-test framework, so no coverage data is claimed.**
+> Badge data provenance: CI / Build reflect the `main` branch workflow status (latest run `50261151327` concluded `success` with all 4 jobs passing); the `audit` badge maps to the `pip-audit -r backend/requirements.txt --strict` gate in the CI `backend` job, currently reporting `No known vulnerabilities found` with all 7 Dependabot alerts resolved (state `fixed`); the `tests` badge maps to the current CI gate set (typecheck, format check, production build, bilingual key parity, documentation metadata and link validation, dependency audit, Python syntax compile). Coverage reflects the CI `vitest run --coverage` evidence (2026-12-18: 27 tests, 93.1% statements, 95% lines).**
 
 ---
 
@@ -68,12 +69,12 @@ English | [简体中文](./README.md)
 
 ## 1. Introduction
 
-YanYu Cloud³ Music Studio (`yyc3-music-video`) is a **local-first** AI music video creation platform. You arrange audio and visual parameters in the browser; a local Celery worker drives ComfyUI and FFmpeg to render, and finally exports a beat-synced MP4. All compute stays on your own GPU — no cloud credits, no asset upload, no content-review queue.
+YYC³ Music Studio (`yyc3-music-video`) is a **local-first** AI music video creation platform. You arrange audio and visual parameters in the browser; a local Celery worker drives ComfyUI and FFmpeg to render, and finally exports a beat-synced MP4. All compute stays on your own GPU — no cloud credits, no asset upload, no content-review queue.
 
 **Key capabilities**: prompt-driven or uploaded-track soundtrack generation, precise beat analysis with librosa, cross-scene character consistency locking, AnimateDiff / SVD visual rendering, optional RIFE 60fps interpolation, beat-synced color pulses, three aspect ratios (16:9 / 9:16 / 1:1) and 1080p / 4K output.
 
 <div align="center">
-  <img src="./public/yyc3-dong-music.png" alt="YanYu Cloud³ Music Studio — creation workspace" width="1804" />
+  <img src="./public/yyc3-dong-music.png" alt="YYC³ Music Studio — creation workspace" width="1804" />
 </div>
 
 ## 2. Architecture Visualization
@@ -154,7 +155,7 @@ yyc3-music-video/
 │   ├── i18n/
 │   │   ├── engine.ts             # i18n engine wiring (default zh-CN)
 │   │   ├── index.tsx             # I18nProvider and useI18n
-│   │   └── locales/{zh-CN,en}.ts # Bilingual bundles (117 keys each)
+│   │   └── locales/{zh-CN,en}.ts # Bilingual bundles (124 keys each)
 │   └── vite-env.d.ts
 ├── backend/
 │   ├── app/
@@ -240,6 +241,7 @@ Full guide: [Quick Start](./docs/03-YYC3-开发-实施阶段/0301-YYC3-开发-�
 | `pnpm typecheck` | Run `tsc --noEmit` only |
 | `pnpm format` | Format the code with oxfmt |
 | `pnpm format:check` | Verify code formatting (CI gate) |
+| `pnpm test` / `pnpm test:coverage` | Run unit and component tests / with coverage |
 | `node --experimental-strip-types scripts/check-i18n-parity.mjs` | Verify bilingual bundle key parity |
 | `node scripts/check-docs-frontmatter.mjs` | Verify documentation header/footer compliance |
 
@@ -249,7 +251,7 @@ The project uses YYC³'s own language infrastructure [`@yyc3/i18n-core`](https:/
 
 | Dimension | Detail |
 | --------- | ------ |
-| Locales | Chinese (`zh-CN`) and English (`en`), 117 keys each with identical key sets |
+| Locales | Chinese (`zh-CN`) and English (`en`), 124 keys each with identical key sets |
 | Default locale | **Chinese (`zh-CN`)** — the engine declares `locale` explicitly, so browser-language probing never overrides it |
 | Switching | Top-bar locale switcher; updates `<html lang>` and `dir` attributes |
 | Key paths | Dot-separated, e.g. `audio.heading`, `visuals.beatSyncedHint` |
@@ -272,6 +274,8 @@ function Example() {
 | Document | Description |
 | -------- | ----------- |
 | [Documentation Architecture](./docs/00-YYC3-项目总览-目录索引/0001-YYC3-项目总览-文档架构导航.md) | Documentation index and reading paths |
+| [Industry Benchmark Analysis](./docs/00-YYC3-项目总览-目录索引/0004-YYC3-项目总览-行业对标分析.md) | Competitor teardown and positioning |
+| [Production Loop and Roadmap](./docs/00-YYC3-项目总览-目录索引/0005-YYC3-项目总览-生产闭环与演进路线.md) | Loop status and four-phase evolution |
 | [Architecture Design](./ARCHITECTURE.md) | System architecture, API contract, worker pipeline |
 | [Quick Start](./docs/03-YYC3-开发-实施阶段/0301-YYC3-开发-快速开始.md) | Environment setup and launch guide |
 | [Environment Configuration](./docs/03-YYC3-开发-实施阶段/0302-YYC3-开发-环境配置.md) | Environment variables, ComfyUI integration, GPU requirements |
@@ -299,7 +303,7 @@ Issues and pull requests are welcome. Please read the [Contributing Guide](./CON
 Make sure these commands pass before submitting:
 
 ```bash
-pnpm typecheck && pnpm format:check && pnpm build
+pnpm typecheck && pnpm format:check && pnpm test && pnpm build
 node --experimental-strip-types scripts/check-i18n-parity.mjs
 node scripts/check-docs-frontmatter.mjs
 ```

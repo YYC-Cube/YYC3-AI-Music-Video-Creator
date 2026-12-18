@@ -1,11 +1,11 @@
 ---
 file: README.md
 title: YYC³ 团队通用标规文档 — 目录索引
-description: YYC³ 团队标准规范目录索引 — 五维驱动、开发标准、命名规范、标头标尾、文档闭环与 AI 协同开发
+description: YYC³ 团队标准规范目录索引 — 五维驱动、开发标准、命名规范、标头标尾、文档闭环、AI 协同开发、多端适配与品牌图标规范
 author: YYC³ Team <admin@0379.email>
-version: v1.1.0
+version: v1.2.0
 created: 2026-11-01
-updated: 2026-12-05
+updated: 2026-12-18
 status: stable
 tags: [index, standard, policy, navigation]
 category: general
@@ -48,6 +48,8 @@ complexity: basic
 | 05 | [YYC³ 团队通用-文档闭环](./YYC3-团队通用-文档闭环.md) | 模版体系、追溯机制、迭代演进与工具支撑 | v2.1.0 | stable |
 | 06 | [YYC³ 团队通用-开发文档](./YYC3-团队通用-开发文档.md) | AI 协同开发流程：入职、存档、衔接与收尾 | v2.1.0 | stable |
 | 07 | [YYC³ 团队通用-多端适配](./YYC3-团队通用-多端适配.md) | PC Web / PWA / H5 / 小程序 / 跨端 App / 桌面端统一适配规范 | v2.1.0 | stable |
+| 08 | [YYC³ 团队通用-品牌图标规范](./YYC3-团队通用-品牌图标规范.md) | 全端品牌图标目录、尺寸矩阵、PWA/HTML 接入、生成脚本与验收清单（替代旧版 `yanyu-cloud-logo.md`） | v1.0.0 | stable |
+| 配置 | [template_config.yaml](./template_config.yaml) | 文档模版与元数据校验规则配置（标头标尾 v1.1.0 对齐版，v4.0.0） | v4.0.0 | stable |
 
 ## 三、阅读顺序建议
 
@@ -57,7 +59,7 @@ complexity: basic
 | 日常编码 | 02 → 03 → 04 |
 | 文档编写 | 04 → 03 → 05 |
 | 机制对齐 | 01 → 02 |
-| 多端交付 | 07 → 02 → 03 |
+| 多端交付 | 08 → 07 → 02 → 03 |
 
 ## 四、目录不变量
 
@@ -69,6 +71,8 @@ complexity: basic
 6. 文档 `tags` 必须为合法 YAML 序列，禁止 `[a],[b],[c]`；每篇 2–4 个标签
 7. 正文 H1 之后必须为《标头标尾》§二 的五条品牌标语引用块；文末必须为 §4.3 的变更历史表与居中页脚
 8. `category` 取开发标准 §1.6 枚举值：`general` / `technical` / `api` / `project` / `design` / `guide` / `policy`
+9. 全端品牌图标统一使用 `public/yyc3-icons/`，禁止新增独立 logo 文件；规范见《YYC³ 团队通用-品牌图标规范》
+10. 文档模版与字段顺序以 `template_config.yaml` v4.0.0 为机读基准，模板生成结果必须通过本目录合规自检
 
 ## 五、合规自检（增量）
 
@@ -94,6 +98,7 @@ grep -n '^tags: \[[^]]*\],\[' ./*.md
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.2.0 | 2026-12-18 | 补录品牌图标规范（08，由 `yanyu-cloud-logo.md` 升级）、`template_config.yaml` 升级至 v4.0.0 并与标头标尾对齐、新增不变量第 9/10 条与多端交付阅读顺序 | YYC³ Team |
 | v1.1.0 | 2026-12-05 | 补录多端适配文档（07）、新增多端交付阅读路径与不变量第 7/8 条、新增目录级合规自检命令 | YYC³ Team |
 | v1.0.0 | 2026-11-01 | 新建目录索引，纳入 6 篇标规文档与不变量清单 | YYC³ Team |
 

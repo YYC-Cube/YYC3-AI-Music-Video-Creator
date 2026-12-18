@@ -100,6 +100,6 @@ class ComfyUIClient:
 
 
 # --- End of backend/app/services/comfyui.py | YYC³（YanYuCloudCube™ · 注册商标）---
-# 言语云³ | 言启象限 | 语枢未来
+# YYC³ | 言启象限 | 语枢未来
 # Words Initiate Quadrants, Language Serves as Core for Future
 # (c) 2026 YanYuCloudCube™（YYC³）· admin@0379.email

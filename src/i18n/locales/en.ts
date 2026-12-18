@@ -34,6 +34,9 @@ export const en: TranslationMap = {
     openProfileMenu: "Open profile menu",
   },
   topbar: {
+    detecting: "Detecting backend…",
+    engineOnline: "Online",
+    engineOffline: "Offline",
     eyebrow: "PERSONAL AI STUDIO",
     heading: "Create without limits.",
     localHardware: "Local hardware",
@@ -49,6 +52,7 @@ export const en: TranslationMap = {
     visuals: "Visuals",
   },
   audio: {
+    analyzing: "Analyzing…",
     eyebrow: "BUILD YOUR SOUNDTRACK",
     heading: "Start with a sound.",
     inspire: "Inspire me",
@@ -106,6 +110,9 @@ export const en: TranslationMap = {
     unlimited: "Unlimited",
   },
   preview: {
+    simRender: "Offline demo · simulated progress",
+    simCompleteHint:
+      "Demo complete; connect the backend to export a real video",
     eyebrow: "LIVE PREVIEW",
     moreOptions: "More options",
     play: "Play preview",
@@ -147,6 +154,7 @@ export const en: TranslationMap = {
     rife: "RIFE interpolation",
   },
   hardware: {
+    simMode: "Offline demo mode",
     engine: "Local engine",
     online: "Online",
     unlimited: "Unlimited generations",

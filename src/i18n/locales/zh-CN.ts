@@ -18,7 +18,7 @@ import type { TranslationMap } from "@yyc3/i18n-core"
 
 export const zhCN: TranslationMap = {
   app: {
-    name: "言语云³ 音乐影像",
+    name: "YYC³ 音乐影像",
     shortName: "YYC³",
     tagline: "本地算力驱动的 AI 音乐视频创作台",
     description:
@@ -34,6 +34,9 @@ export const zhCN: TranslationMap = {
     openProfileMenu: "打开个人菜单",
   },
   topbar: {
+    detecting: "探测后端…",
+    engineOnline: "在线",
+    engineOffline: "离线",
     eyebrow: "个人 AI 创作台",
     heading: "无限创意，一键成片。",
     localHardware: "本地算力",
@@ -49,6 +52,7 @@ export const zhCN: TranslationMap = {
     visuals: "画面",
   },
   audio: {
+    analyzing: "分析中…",
     eyebrow: "构建你的配乐",
     heading: "从一段声音开始。",
     inspire: "给我灵感",
@@ -104,6 +108,8 @@ export const zhCN: TranslationMap = {
     unlimited: "无限额度",
   },
   preview: {
+    simRender: "离线演示 · 模拟进度",
+    simCompleteHint: "演示完成；连接后端后可导出真实成片",
     eyebrow: "实时预览",
     moreOptions: "更多选项",
     play: "播放预览",
@@ -145,6 +151,7 @@ export const zhCN: TranslationMap = {
     rife: "RIFE 插帧",
   },
   hardware: {
+    simMode: "离线演示模式",
     engine: "本地引擎",
     online: "在线",
     unlimited: "无限次生成",

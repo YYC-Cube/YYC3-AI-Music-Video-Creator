@@ -284,6 +284,33 @@ input:focus-visible {
   box-shadow: 0 0 9px rgba(115, 231, 170, 0.55);
 }
 
+.status-dot.offline {
+  background: #e0a34a;
+  box-shadow: 0 0 9px rgba(224, 163, 74, 0.55);
+}
+
+/* 渲染完成后的真实下载入口（与相邻按钮同风格） */
+.action-grid .action-download {
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #111016;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.action-grid .action-download:hover {
+  color: #b2f4d4;
+  border-color: rgba(115, 231, 170, 0.4);
+}
+
 .gpu-row {
   margin-top: 11px;
   color: #6e6974;
