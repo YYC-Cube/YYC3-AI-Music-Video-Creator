@@ -35,7 +35,7 @@ export default defineConfig({
     globals: false,
     coverage: {
       provider: "v8",
-      reporter: ["text", "lcov"],
+      reporter: ["text", "lcov", "json-summary"],
       include: ["src/i18n/**", "src/lib/**"],
       exclude: ["src/**/*.test.*", "src/**/__tests__/**"],
       thresholds: {
