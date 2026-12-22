@@ -19,6 +19,7 @@
 ---
 
 ## 徽章体系
+[![Coverage](https://img.shields.io/badge/coverage-95%25-brightgreen)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="MIT License" /></a>
