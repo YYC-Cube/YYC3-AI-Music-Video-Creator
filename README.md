@@ -6,7 +6,7 @@
 
 **本地算力驱动的 AI 音乐视频创作台**
 
-[English](./README.en.md) | 简体中文
+**简体中文** | [English](./README.en.md)
 
 </div>
 
