@@ -59,6 +59,8 @@ jobs:
 
       - name: 单元测试与覆盖率 / Unit tests
         run: pnpm test:coverage
+      - name: Coverage badge check
+        run: node scripts/update-coverage-badge.mjs --check
 
       - name: 生产构建 / Production build
         run: pnpm build
