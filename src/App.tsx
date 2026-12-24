@@ -123,7 +123,7 @@ const projects = [
 ]
 
 /** 品牌标识图标（YYC³ 品牌标识）。 */
-const BRAND_LOGO = publicAsset("yyc3-icons/web/favicon-64.png")
+const BRAND_LOGO = publicAsset("yyc3-icons/web/favicon-48.png")
 
 function MiniWaveform({ active = false }: { active?: boolean }) {
   const bars = [

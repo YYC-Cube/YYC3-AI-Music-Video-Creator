@@ -1,9 +1,9 @@
 {
   "title": "YYC³ 音乐影像 | YYC³ AI Music Video Creator",
-  "description": "本地算力驱动的 AI 音乐视频创作台：一键生成节拍同步的 AI 音乐视频，支持 ComfyUI 本地渲染、角色一致性控制与 4K/60fps 导出。 | Local-first AI music video studio with beat-synced generation, ComfyUI rendering and character consistency.",
+  "description": "本地算力驱动的 AI 音乐视频创作台：一键生成节拍同步的 AI 音乐视频，支持本地渲染与多端导出。",
   "language": "zh-CN",
   "icons": {
-    "icon": "/yyc3-icons/web/favicon-32.png"
+    "icon": "/yyc3-icons/favicon/favicon.ico"
   },
   "openGraph": {
     "image": "/yyc3-family.png"
