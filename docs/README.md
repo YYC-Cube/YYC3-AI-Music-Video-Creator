@@ -99,6 +99,15 @@ node --experimental-strip-types scripts/check-i18n-parity.mjs
 | ---- | ---- | -------- | ---- |
 | 1.0.0 | 2026-12-18 | 初始版本，建立五阶段文档目录与总索引 | YYC³ Team |
 
+
+<!-- yyc3:dev-docs-index -->
+## 开发者文档（统一入口）
+
+- [开发者文档目录索引](./yyc3-music-video/README.md)
+- [架构说明](./yyc3-music-video/yyc3-music-video-架构说明.md)
+- [快速开始与构建测试](./yyc3-music-video/yyc3-music-video-快速开始-构建测试.md)
+- [发布运维与 FAQ](./yyc3-music-video/yyc3-music-video-发布运维-FAQ.md)
+
 ---
 
 <p align="center">
