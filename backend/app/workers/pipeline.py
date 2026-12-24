@@ -49,7 +49,20 @@ def create_audio(prompt: str, duration: int, output_path: Path) -> None:
 
 
 def find_asset(kind: str, asset_id: str) -> Path:
-    matches = list((DATA_ROOT / "assets" / kind / asset_id).glob("source.*"))
+    """按严格 UUID 资产 ID 定位上传素材，防止路径穿越。"""
+    if kind not in {"audio", "references"}:
+        raise FileNotFoundError(f"Unsupported asset kind: {kind}")
+    try:
+        canonical_id = str(uuid.UUID(str(asset_id)))
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise FileNotFoundError("Asset ID must be a valid UUID") from exc
+    if canonical_id != str(asset_id).lower():
+        raise FileNotFoundError("Asset ID must be a canonical lowercase UUID")
+    assets_root = (DATA_ROOT / "assets" / kind).resolve()
+    asset_dir = (assets_root / canonical_id).resolve()
+    if not str(asset_dir).startswith(str(assets_root) + os.sep):
+        raise FileNotFoundError("Asset path escapes storage root")
+    matches = list(asset_dir.glob("source.*"))
     if len(matches) != 1:
         raise FileNotFoundError(f"Asset {asset_id} was not found")
     return matches[0]
