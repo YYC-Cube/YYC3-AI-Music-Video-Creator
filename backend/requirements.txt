@@ -29,7 +29,7 @@ pydantic==2.10.4
 
 # 表单与文件上传
 # 0.0.20 存在 7 项已知漏洞（GHSA-wp53-j4wj-2cfg 等），修复版本为 0.0.31
-python-multipart==0.0.31
+python-multipart==0.0.37
 
 # 人声/伴奏分离
 demucs==4.0.1
