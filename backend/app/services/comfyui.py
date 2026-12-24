@@ -3,7 +3,7 @@
 @file backend/app/services/comfyui.py
 @description ComfyUI 无依赖客户端：工作流提交、参考图上传与产物轮询。
 @author YYC³ Team <admin@0379.email>
-@version 1.1.0
+@version 1.2.0
 @created 2026-12-18
 @updated 2026-12-25
 @status active
@@ -15,6 +15,7 @@ license MIT
 @brief ComfyUI 无依赖客户端：工作流提交、参考图上传与产物轮询。
 """
 
+import http.client
 import ipaddress
 import json
 import os
@@ -36,15 +37,91 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         )
 
 
-_SAFE_OPENER = urllib.request.build_opener(_NoRedirectHandler())
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    """将连接固定到已校验的 IP，防止 DNS 重绑定。"""
+
+    def __init__(self, host, port=None, *, resolved_ip, **kwargs):
+        super().__init__(host, port, **kwargs)
+        self._resolved_ip = resolved_ip
+
+    def connect(self):
+        self.sock = socket.create_connection(
+            (self._resolved_ip, self.port), self.timeout, self.source_address
+        )
+        if self._tunnel_host:
+            self._tunnel()
 
 
-def validate_outbound_url(raw_url: str) -> str:
-    """校验服务端出站 URL：仅允许 http/https，解析并拒绝内网/回环/保留地址。
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """固定目标 IP 连接，同时保留原始主机名用于证书校验与 SNI。"""
 
-    自托管 ComfyUI 若确实运行在本机或内网，需显式设置
-    COMFYUI_ALLOW_LOCAL_NETWORK=1，仅允许 loopback/private 网络；
-    link-local、组播、保留与未指定地址始终拒绝。
+    def __init__(self, host, port=None, *, resolved_ip, **kwargs):
+        super().__init__(host, port, **kwargs)
+        self._resolved_ip = resolved_ip
+
+    def connect(self):
+        sock = socket.create_connection(
+            (self._resolved_ip, self.port), self.timeout, self.source_address
+        )
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+        if self._tunnel_host:
+            self._tunnel()
+
+
+class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def __init__(self, resolved_ip: str) -> None:
+        super().__init__()
+        self._resolved_ip = resolved_ip
+
+    def http_open(self, req):
+        return self.do_open(
+            lambda host, **kwargs: _PinnedHTTPConnection(
+                host, resolved_ip=self._resolved_ip, **kwargs
+            ),
+            req,
+        )
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def __init__(self, resolved_ip: str) -> None:
+        super().__init__()
+        self._resolved_ip = resolved_ip
+
+    def https_open(self, req):
+        return self.do_open(
+            lambda host, **kwargs: _PinnedHTTPSConnection(
+                host, resolved_ip=self._resolved_ip, **kwargs
+            ),
+            req,
+            context=self._context,
+        )
+
+
+def _allowed_hosts() -> set[str]:
+    raw = os.getenv("COMFYUI_ALLOWED_HOSTS", "")
+    return {item.strip().lower().rstrip(".") for item in raw.split(",") if item.strip()}
+
+
+def _host_matches_allowlist(hostname: str, allowed: set[str]) -> bool:
+    host = hostname.lower().rstrip(".")
+    for pattern in allowed:
+        if pattern == host:
+            return True
+        if pattern.startswith("*.") and host.endswith(pattern[1:]) and host != pattern[2:]:
+            return True
+    return False
+
+
+def resolve_outbound_target(raw_url: str) -> tuple[urllib.parse.ParseResult, str]:
+    """校验服务端出站 URL 并返回解析后的固定 IP。
+
+    安全策略：
+    - 仅允许 http/https，拒绝 URL 内嵌凭据与非法端口；
+    - 可选 `COMFYUI_ALLOWED_HOSTS` 逗号分隔白名单（精确主机或 `*.example.com`）；
+    - 解析全部地址并拒绝 link-local、组播、保留、未指定与云元数据地址；
+    - 默认拒绝 loopback/private；自托管本地/内网 ComfyUI 必须显式设置
+      `COMFYUI_ALLOW_LOCAL_NETWORK=1`（或 true/yes）后放行；
+    - 返回固定 IP 供连接层复用，避免校验后 DNS 重绑定。
     """
     parsed = urllib.parse.urlparse(raw_url)
     if parsed.scheme not in {"http", "https"}:
@@ -54,6 +131,9 @@ def validate_outbound_url(raw_url: str) -> str:
     hostname = parsed.hostname
     if not hostname:
         raise ValueError("ComfyUI URL must include a hostname")
+    allowed_hosts = _allowed_hosts()
+    if allowed_hosts and not _host_matches_allowlist(hostname, allowed_hosts):
+        raise ValueError("ComfyUI host is not in COMFYUI_ALLOWED_HOSTS")
     try:
         port = parsed.port or (443 if parsed.scheme == "https" else 80)
     except ValueError as exc:
@@ -67,21 +147,34 @@ def validate_outbound_url(raw_url: str) -> str:
         "true",
         "yes",
     }
+    pinned_ip = ""
+    metadata_ips = {"169.254.169.254", "fd00:ec2::254"}
+    shared_address_space = ipaddress.ip_network("100.64.0.0/10")
     for info in infos:
         address = info[4][0].split("%", 1)[0]
         ip = ipaddress.ip_address(address)
-        if (
-            ip.is_link_local
-            or ip.is_multicast
-            or ip.is_reserved
-            or ip.is_unspecified
-        ):
+        if str(ip) in metadata_ips:
+            raise ValueError("ComfyUI URL points to a cloud metadata address")
+        if ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
             raise ValueError("ComfyUI URL points to a disallowed address")
-        if (ip.is_loopback or ip.is_private) and not allow_local:
+        is_shared = (
+            ip.version == 4 and ip in shared_address_space
+        )
+        if (ip.is_loopback or ip.is_private or is_shared) and not allow_local:
             raise ValueError(
                 "ComfyUI URL points to loopback/private network; "
                 "set COMFYUI_ALLOW_LOCAL_NETWORK=1 only for a trusted self-hosted instance"
             )
+        if not pinned_ip:
+            pinned_ip = str(ip)
+    if not pinned_ip:
+        raise ValueError("ComfyUI hostname did not resolve to an address")
+    return parsed, pinned_ip
+
+
+def validate_outbound_url(raw_url: str) -> str:
+    """校验服务端出站 URL 并返回规范化 URL。"""
+    parsed, _ = resolve_outbound_target(raw_url)
     return parsed.geturl().rstrip("/")
 
 
@@ -93,10 +186,25 @@ class ComfyUIClient:
         self.base_url = validate_outbound_url(raw_url)
         self.client_id = str(uuid.uuid4())
 
-    def _request(self, path: str, *, data: bytes | None = None, headers: dict[str, str] | None = None, timeout: int = 30):
-        url = validate_outbound_url(f"{self.base_url}{path}")
-        request = urllib.request.Request(url, data=data, headers=headers or {})
-        return _SAFE_OPENER.open(request, timeout=timeout)
+    def _request(
+        self,
+        path: str,
+        *,
+        data: bytes | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: int = 30,
+    ):
+        parsed, pinned_ip = resolve_outbound_target(f"{self.base_url}{path}")
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            _NoRedirectHandler(),
+            _PinnedHTTPHandler(pinned_ip),
+            _PinnedHTTPSHandler(pinned_ip),
+        )
+        request = urllib.request.Request(
+            parsed.geturl(), data=data, headers=headers or {}
+        )
+        return opener.open(request, timeout=timeout)
 
     def queue_workflow(self, workflow: dict) -> str:
         body = json.dumps({"prompt": workflow, "client_id": self.client_id}).encode()
