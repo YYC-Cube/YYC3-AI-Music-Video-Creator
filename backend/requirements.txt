@@ -22,7 +22,7 @@ celery[redis]==5.4.0
 
 # 音频分析：BPM / 节拍 / 瞬态 / RMS 能量包络
 librosa==0.10.2.post1
-numpy==2.1.3
+numpy==2.5.5
 
 # 数据校验
 pydantic==2.10.4
