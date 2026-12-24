@@ -95,7 +95,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   const title = config.title ?? "YYC³ 音乐影像 | YYC³ AI Music Video Creator"
   const description = config.description ?? ""
   // Imported HTML keeps its own favicon; default to the YYC³ brand icon.
-  const favicon = config.icons?.icon ?? "/yyc3-icons/web/favicon-32.png"
+  const favicon = config.icons?.icon ?? "/yyc3-icons/favicon/favicon.ico"
   const socialImage = config.openGraph?.image ?? ""
   const language = sanitizeHtmlValue(config.language) || "en"
   const googleAnalyticsId = sanitizeHtmlValue(
@@ -158,7 +158,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
             injectTo: "head",
           })
         }
-        if (favicon) {
+        if (favicon && !/rel=["']icon["']/i.test(html)) {
           tags.push({
             tag: "link",
             attrs: { rel: "icon", href: favicon },
