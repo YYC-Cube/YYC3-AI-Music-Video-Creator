@@ -15,7 +15,7 @@
 # Web 框架与 ASGI 服务器
 # fastapi 0.168.3 约束 starlette>=1.6.0，修复 starlette 0.41.3 的 14 项 PYSEC 漏洞
 fastapi==0.168.3
-uvicorn[standard]==0.34.0
+uvicorn[standard]==0.58.0
 
 # 任务队列（GPU 渲染任务）
 celery[redis]==5.4.0
