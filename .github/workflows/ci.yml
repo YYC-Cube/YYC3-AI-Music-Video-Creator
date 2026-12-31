@@ -66,6 +66,7 @@ jobs:
         run: pnpm build
 
       - name: 上传构建产物 / Upload build artifact
+        if: github.server_url == 'https://github.com'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: yyc3-music-video-dist
@@ -79,19 +80,15 @@ jobs:
       - name: 检出代码 / Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - name: 安装 Python / Setup Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: "3.11"
 
       - name: 依赖审计（漏洞门禁）/ Dependency audit
         run: |
-          pip install --upgrade pip
-          pip install pip-audit
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pip-audit
           pip-audit -r backend/requirements.txt --strict
 
       - name: 语法编译校验 / Syntax compile
-        run: python -m compileall -q backend/app
+        run: python3 -m compileall -q backend/app
 
   i18n:
     name: 国际化资源校验 / i18n
