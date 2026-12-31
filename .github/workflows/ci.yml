@@ -35,15 +35,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码 / Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: 安装 pnpm / Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
         with:
           version: 10.34.3
 
       - name: 安装 Node.js / Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: pnpm
@@ -66,7 +66,8 @@ jobs:
         run: pnpm build
 
       - name: 上传构建产物 / Upload build artifact
-        uses: actions/upload-artifact@v4
+        if: github.server_url == 'https://github.com'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: yyc3-music-video-dist
           path: dist/
@@ -77,36 +78,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码 / Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - name: 安装 Python / Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
       - name: 依赖审计（漏洞门禁）/ Dependency audit
         run: |
-          pip install --upgrade pip
-          pip install pip-audit
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pip-audit
           pip-audit -r backend/requirements.txt --strict
 
       - name: 语法编译校验 / Syntax compile
-        run: python -m compileall -q backend/app
+        run: python3 -m compileall -q backend/app
 
   i18n:
     name: 国际化资源校验 / i18n
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码 / Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: 安装 pnpm / Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
         with:
           version: 10.34.3
 
       - name: 安装 Node.js / Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: pnpm
@@ -122,7 +119,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码 / Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: 文档元数据校验 / Front-matter validation
         run: node scripts/check-docs-frontmatter.mjs
